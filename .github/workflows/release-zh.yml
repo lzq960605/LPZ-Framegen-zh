@@ -1,0 +1,53 @@
+name: Release (zh)
+
+on:
+  push:
+    branches: [zh]
+    paths:
+      - .github/workflows/release-zh.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create / update v2.0-zh release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp install/payload/lpz_framegen.elf lpz_framegen_v2.0_zh.elf
+          TAG="v2.0-zh"
+          cat > notes.md <<'EOF'
+          LPZ Framegen v2.0 简体中文汉化版（zh 分支）
+
+          基于上游 v2.0（XRS 引擎 / XRS Sync / 新 GPU 菜单）。
+
+          汉化内容
+          - 大菜单（帧生成 / 高级 / 补丁 / 游戏加载 / 界面 / 分享）、小菜单、确认框、提示
+          - 系统通知、浏览器菜单（:7979）
+          - GPU 菜单图集追加中文字形；小菜单使用 Microsoft YaHei 中文图集
+
+          修复
+          - 构建补上 -DFOUR_BUF：XRS 需要 4 个屏幕缓冲和 94MB 内存区，
+            缺失时会分配失败（0x80020023）导致 60 FPS 自动停止
+
+          用法
+          1. 用 Payload Manager 加载 lpz_framegen_v2.0_zh.elf（旧版在运行需先完全重启 PS5）
+          2. 启动游戏（GTA VI PPSA38500）
+
+          文件
+          - lpz_framegen_v2.0_zh.elf   17,935,880 字节
+          - sha256 415b00a144090eeb7d34ddec05f86f42787965507dff2ab0d36eed02caf98656
+
+          源码：本仓库 zh 分支
+          汉化：余温（github.com/lzq960605）
+          EOF
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" lpz_framegen_v2.0_zh.elf --clobber
+          else
+            gh release create "$TAG" lpz_framegen_v2.0_zh.elf --title "LPZ Framegen v2.0 简体中文汉化版" --notes-file notes.md --latest
+          fi
