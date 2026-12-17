@@ -39,11 +39,12 @@ static void v_chev(float xa, float xb, float cy, uint32_t c) {   /* < or > 3 px 
 }
 static float v_text(int f, float x, float y, const char *s, const char *anc, uint32_t c) { return mg_text(f, V2(x), V2(y), s, anc, c) / 2; }
 static float v_tw(int f, const char *s) { return mg_text_w(f, s) / 2; }
-static float v_tabw(int f, const char *s) { float w = 0, dw = v_tw(f, "0"); char b[2] = {0, 0}; for (; *s; s++) { b[0] = *s; w += (*s >= '0' && *s <= '9') ? dw : v_tw(f, b); } return w; }
+/* (zh) v_tab/v_tabw 现在按 UTF-8 字符遍历，中文不再被拆成字节 */
+static float v_tabw(int f, const char *s) { float w = 0, dw = v_tw(f, "0"); while (*s) { const char *p0 = s; uint32_t cp = mg_utf8(&s); int n = (int)(s - p0); char b[8] = {0}; if (cp >= '0' && cp <= '9') w += dw; else { if (n > 7) n = 7; memcpy(b, p0, (size_t)n); w += v_tw(f, b); } } return w; }
 static float v_tab(int f, float x, float y, const char *s, const char *anc, uint32_t c) {   /* tabular digits: every digit takes the width of "0"; anc "la"/"mm"/"ra" */
-  float w = v_tabw(f, s), dw = v_tw(f, "0"); float x0 = anc[0] == 'm' ? x - w / 2 : anc[0] == 'r' ? x - w : x; char b[2] = {0, 0}; const char *a = anc[0] == 'm' ? "lm" : anc;
+  float w = v_tabw(f, s), dw = v_tw(f, "0"); float x0 = anc[0] == 'm' ? x - w / 2 : anc[0] == 'r' ? x - w : x; const char *a = anc[0] == 'm' ? "lm" : anc;
   if (anc[0] == 'r') a = "la";
-  for (; *s; s++) { b[0] = *s; int dg = *s >= '0' && *s <= '9'; float cw = v_tw(f, b); v_text(f, dg ? x0 + (dw - cw) / 2 : x0, y, b, a, c); x0 += dg ? dw : cw; }
+  while (*s) { const char *p0 = s; uint32_t cp = mg_utf8(&s); int n = (int)(s - p0); char b[8] = {0}; if (n > 7) n = 7; memcpy(b, p0, (size_t)n); int dg = n == 1 && cp >= '0' && cp <= '9'; float cw = v_tw(f, b); v_text(f, dg ? x0 + (dw - cw) / 2 : x0, y, b, a, c); x0 += dg ? dw : cw; }
   return w; }
 static float v_xrs(float x, float base, float cap, int fbold, uint32_t txt) {   /* brand X + "RS"; returns the width (1080p) */
   float s = cap / .72f, xw = .86f;
@@ -61,7 +62,7 @@ static void v13_draw(const struct v13_view *v) {
 #else
 #define V13_NTABS 6
 #endif
-  static const char *TABS[7] = {"Frame gen", "Advanced", "Patches", "Game load", "Interface", "Share", "TEST"};   /* (RC21c) Game load */   /* (RC9) TEST: test builds only */
+  static const char *TABS[7] = {"帧生成", "高级", "补丁", "游戏加载", "界面", "分享", "TEST"};   /* (RC21c) Game load */   /* (RC9) TEST: test builds only */
   mg_begin();
   mg_background(7, 10, 14, 250, 240, V2(1180), V2(1180 + 740));   /* almost opaque: the game's own menu does not show through */
   /* brand */
@@ -83,8 +84,8 @@ static void v13_draw(const struct v13_view *v) {
   for (int i = 0; i < v->n; i++) {
     const struct v13_row *r = &v->rows[i]; int on = i == v->focus;
     if (r->kind == V13_CRUMB) {
-      v_text(MGF_R20, V_X0, y + 10, "Graphics", "la", V_MU); float w = v_tw(MGF_R20, "Graphics");
-      v_text(MGF_R20, V_X0 + w + 12, y + 10, "\xE2\x80\xBA", "la", V_DIM); v_text(MGF_S20, V_X0 + w + 34, y + 10, r->label ? r->label : "Advanced", "la", V_TX);
+      v_text(MGF_R20, V_X0, y + 10, "图形", "la", V_MU); float w = v_tw(MGF_R20, "图形");
+      v_text(MGF_R20, V_X0 + w + 12, y + 10, "\xE2\x80\xBA", "la", V_DIM); v_text(MGF_S20, V_X0 + w + 34, y + 10, r->label ? r->label : "高级", "la", V_TX);
       y += 34; continue;
     }
     if (r->kind == V13_SEC && v->style >= 3) {   /* C3: category block (subtle panel) with the numbered header inside */
@@ -97,7 +98,7 @@ static void v13_draw(const struct v13_view *v) {
       else hw = v_text(MGF_S16, V_X0, y, r->label, "la", V_AC);
       v_hline(V_X0 + hw + 14, V_X1, y + 9, 1, mg_rgba(255, 255, 255, 30)); y += 30; continue; }
     if (r->kind == V13_ENGINE && v->style >= 4) {   /* C4: hero engine tiles */
-      static const char *NM[3] = {"XRS", "Lossless", "MihawkGen"}, *SB[3] = {"Game vectors \xC2\xB7 sharpest", "Optical flow", "Optical flow \xC2\xB7 free"};
+      static const char *NM[3] = {"XRS", "Lossless", "MihawkGen"}, *SB[3] = {"游戏矢量 · 最清晰", "光流", "光流 · 免费"};
       float tw = (V_X1 - V_X0 + 8 - 2 * 12) / 3, th = 92; int sel = !strncmp(v->engine, "XRS", 3) ? 0 : !strcmp(v->engine, "Lossless") ? 1 : 2;
       for (int k = 0; k < 3; k++) { float tx = V_X0 - 10 + k * (tw + 12), ty = y; int s2 = k == sel; uint32_t bc = s2 ? V_AC : mg_rgba(255, 255, 255, 30); float bw2 = s2 ? 2 : 1;
         v_box(tx, ty, tx + tw - 1, ty + th - 1, s2 ? mg_rgba(255, 255, 255, 20) : mg_rgba(255, 255, 255, 6));
@@ -109,7 +110,7 @@ static void v13_draw(const struct v13_view *v) {
     if (r->kind == V13_ENGINE) {
       if (on) { v_box(V_X0 - 14, y - 4, V_X1, y + 70, mg_rgba(255, 255, 255, 22));
         v_box(V_X0 - 14, y - 4, V_X0 - 10, y + 70, V_AC); }
-      v_text(MGF_S26, V_X0 + 6, y + 2, r->label ? r->label : "Engine", "la", V_TX);
+      v_text(MGF_S26, V_X0 + 6, y + 2, r->label ? r->label : "引擎", "la", V_TX);
       if (v->eng_tag) v_text(MGF_R17, V_X0 + 14 + v_tw(MGF_S26, r->label ? r->label : "Engine"), y + 9, v->eng_tag, "la", V_MU);
       if (v->eng_sub) v_text(MGF_R17, V_X0 + 6, y + 38, v->eng_sub, "la", V_MU);
       float xr = V_X1 - 24, cw = 220, cx = xr - 18 - cw / 2, cy = y + 33, xl = xr - 18 - cw; uint32_t ca = on ? V_AC : V_ARW;
@@ -155,16 +156,16 @@ static void v13_draw(const struct v13_view *v) {
         float ax0 = isOn ? xb + bw / 2 : xb, ax1 = isOn ? xe : xb + bw / 2;
         if (!r->dim) v_box(ax0, cy - bh / 2, ax1 - 1, cy + bh / 2 - 1, V_AC); else v_box(ax0, cy - bh / 2, ax1 - 1, cy + bh / 2 - 1, mg_rgba(255, 255, 255, 30));
         v_box(xb, cy - bh / 2, xe - 1, cy - bh / 2, ln); v_box(xb, cy + bh / 2 - 1, xe - 1, cy + bh / 2 - 1, ln); v_box(xb, cy - bh / 2, xb, cy + bh / 2 - 1, ln); v_box(xe - 1, cy - bh / 2, xe - 1, cy + bh / 2 - 1, ln);
-        v_text(sec4 ? MGF_S16 : MGF_S17, xb + bw / 4, cy, "OFF", "mm", !isOn ? (r->dim ? V_MU : dk) : V_DIM); v_text(sec4 ? MGF_S16 : MGF_S17, xb + bw * 3 / 4, cy, "ON", "mm", isOn ? (r->dim ? V_MU : dk) : V_DIM);
+        v_text(sec4 ? MGF_S16 : MGF_S17, xb + bw / 4, cy, "关", "mm", !isOn ? (r->dim ? V_MU : dk) : V_DIM); v_text(sec4 ? MGF_S16 : MGF_S17, xb + bw * 3 / 4, cy, "开", "mm", isOn ? (r->dim ? V_MU : dk) : V_DIM);
       } else if (isbool && v->style == 0) {   /* A: square checkbox + word */
-        float ww = v_tw(MGF_S24, r->value), bs = 22, xe = xr - 10, xb = xe - ww - 12 - bs; uint32_t cc = r->dim ? V_DIM : isOn ? V_AC : V_MU; left = xb;
+        float ww = v_tw(MGF_S24, isOn ? "开" : "关"), bs = 22, xe = xr - 10, xb = xe - ww - 12 - bs; uint32_t cc = r->dim ? V_DIM : isOn ? V_AC : V_MU; left = xb;
         if (isOn) { v_box(xb, cy - bs / 2, xb + bs - 1, cy + bs / 2 - 1, r->dim ? V_DIM : V_AC);
           mg_line(VP(xb + 5), VP(cy), VP(xb + 9.5f), VP(cy + 4.5f), 5, mg_rgba(8, 12, 16, 255)); mg_line(VP(xb + 9.5f), VP(cy + 4.5f), VP(xb + 17), VP(cy - 5.5f), 5, mg_rgba(8, 12, 16, 255)); }
         else { v_box(xb, cy - bs / 2, xb + bs - 1, cy - bs / 2 + 1, cc); v_box(xb, cy + bs / 2 - 2, xb + bs - 1, cy + bs / 2 - 1, cc); v_box(xb, cy - bs / 2, xb + 1, cy + bs / 2 - 1, cc); v_box(xb + bs - 2, cy - bs / 2, xb + bs - 1, cy + bs / 2 - 1, cc); }
-        v_text(MGF_S24, xe - ww, cy, r->value, "lm", r->dim ? V_DIM : V_TX);
+        v_text(MGF_S24, xe - ww, cy, isOn ? "开" : "关", "lm", r->dim ? V_DIM : V_TX);
       } else if (isbool) {   /* B: "Off  On" pair, active word white with a cyan underline */
-        float wf = v_tw(isOn ? MGF_R22 : MGF_S24, "Off"), wn = v_tw(isOn ? MGF_S24 : MGF_R22, "On"), xe = xr - 10, xn = xe - wn, xf = xn - 26 - wf; left = xf;
-        v_text(isOn ? MGF_R22 : MGF_S24, xf, cy, "Off", "lm", isOn || r->dim ? V_DIM : V_TX); v_text(isOn ? MGF_S24 : MGF_R22, xn, cy, "On", "lm", isOn && !r->dim ? V_TX : V_DIM);
+        float wf = v_tw(isOn ? MGF_R22 : MGF_S24, "关"), wn = v_tw(isOn ? MGF_S24 : MGF_R22, "开"), xe = xr - 10, xn = xe - wn, xf = xn - 26 - wf; left = xf;
+        v_text(isOn ? MGF_R22 : MGF_S24, xf, cy, "关", "lm", isOn || r->dim ? V_DIM : V_TX); v_text(isOn ? MGF_S24 : MGF_R22, xn, cy, "开", "lm", isOn && !r->dim ? V_TX : V_DIM);
         if (!r->dim) { float ux = isOn ? xn : xf, uw = isOn ? wn : wf; v_box(ux, cy + 15, ux + uw, cy + 16, V_AC); }
       } else {
         float tw = v_tw(vf, r->value); left = cx - tw / 2;
@@ -189,15 +190,15 @@ static void v13_draw(const struct v13_view *v) {
       mg_rect(V2(ax), V2(ay - 1.5f) + 1, V2(ax + 52) + 2, V2(ay + 2.5f) - 1, V_AC);
       mg_tri(VP(ax + 52), VP(ay - 9), VP(ax + 65), VP(ay), VP(ax + 52), VP(ay + 9), V_AC);
       v_text(MGF_B76, ax + 86, yy, "60", "la", V_TX); v_text(MGF_S24, ax + 86 + v_tw(MGF_B76, "60") + 12, yy + 45, "FPS", "la", V_TX);
-      yy += 108; v_text(MGF_R18, px, yy, "game", "la", V_DIM); v_text(MGF_R18, ax + 86, yy, "on your screen", "la", V_DIM);
-      yy += 46; v_text(MGF_R21, px, yy, "Added input lag", "la", V_MU); v_text(MGF_S21, px + pw - v_tw(MGF_S21, "None"), yy, "None", "la", V_TX);
+      yy += 108; v_text(MGF_R18, px, yy, "游戏", "la", V_DIM); v_text(MGF_R18, ax + 86, yy, "屏幕显示", "la", V_DIM);
+      yy += 46; v_text(MGF_R21, px, yy, "额外输入延迟", "la", V_MU); v_text(MGF_S21, px + pw - v_tw(MGF_S21, "无"), yy, "无", "la", V_TX);
     } }
   /* impact label + load bar, in the right panel */
-  { float px = 1290, pw = 500; static const char *LV[4] = {"", "Low", "Medium", "High"};
+  { float px = 1290, pw = 500; static const char *LV[4] = {"", "低", "中", "高"};
     uint32_t AM = mg_rgba(236, 172, 64, 255);
     if (v->impact > 0) {
       float yy = 286 + 31 * v->nptxt + 22;
-      v_text(MGF_R21, px, yy, "Performance impact", "la", V_MU);
+      v_text(MGF_R21, px, yy, "性能影响", "la", V_MU);
       char b[32]; int pc = (int)(v->impact_ms / 8.0f * 100.0f + .5f); if (pc < 1) snprintf(b, sizeof b, "<1%%"); else snprintf(b, sizeof b, "+%d%%", pc);   /* 100%% of the budget = 8 ms */
       float xr = px + pw; v_text(MGF_S21, xr - v_tw(MGF_S21, b), yy, b, "la", V_TX);
       float xl = xr - v_tw(MGF_S21, b) - 22 - v_tw(MGF_S21, LV[v->impact]);
@@ -210,7 +211,7 @@ static void v13_draw(const struct v13_view *v) {
        * much the focused option adds (or removes) if changed; the projected number is shown next to it. */
       float yy = 846, L = v->load_ms, P = v->proj_ms, MX = 16.7f;
       uint32_t c = L <= 9.0f ? V_AC : L <= 12.0f ? V_TX : AM, GR = mg_rgba(200, 206, 212, 120);
-      v_text(MGF_R21, px, yy, "Frame generation budget", "la", V_MU);
+      v_text(MGF_R21, px, yy, "帧生成预算", "la", V_MU);
       char b[32]; snprintf(b, sizeof b, "%d%%", (int)(L / MX * 100.0f + .5f));
       int hp = P >= 0 && fabsf(P - L) >= 0.05f; float xr = px + pw;
       if (hp) { char q[24]; snprintf(q, sizeof q, "%d%%", (int)(P / MX * 100.0f + .5f));   /* "38% -> 22%": now, arrow, after the change (grey) */
@@ -224,11 +225,11 @@ static void v13_draw(const struct v13_view *v) {
         v_box(px, by, lo, by + 7, c); v_box(lo + 2, by, hi, by + 7, P > L ? GR : (c & 0x00ffffffu) | 0x55000000u); }   /* adds: grey; removes: same colour, dimmed */
       else v_box(px, by, xl, by + 7, c);
       for (int k = 0; k < 2; k++) { float tx = px + pw * (k ? 12.0f : 9.0f) / MX; v_box(tx, by - 4, tx + 1, by + 10, mg_rgba(255, 255, 255, 90)); }
-      v_text(MGF_R18, px, by + 22, L <= 12.0f ? "Gray adds, faded frees: the selected option." : "May stutter in heavy scenes.", "la", L <= 12.0f ? V_DIM : AM);
+      v_text(MGF_R18, px, by + 22, L <= 12.0f ? "灰色=增加，淡色=减少（选中项）。" : "复杂场景可能卡顿。", "la", L <= 12.0f ? V_DIM : AM);
     } }
   /* footer: pad buttons */
   { v_hline(110, 1810, 990, 1, mg_rgba(255, 255, 255, 30)); float xx = 110;
-    static const char *T[3] = {"Select", "Back", "Reset to Recommended"};
+    static const char *T[3] = {"选择", "返回", "恢复推荐"};
     for (int k = 0; k < 3; k++) {
       float cx = xx + 17, cy = 1027;
       mg_ring(V2(cx) + 1, V2(cy) + 1, 34, 4, V_W);
@@ -243,10 +244,10 @@ static void v13_draw(const struct v13_view *v) {
     float bx0 = 660, by0 = 400, bx1 = 1260, by1 = 650;
     v_box(bx0, by0, bx1, by1, mg_rgba(16, 20, 26, 255)); v_box(bx0, by0, bx1, by0 + 3, V_AC);
     int eb = v->confirm == 2;
-    v_text(MGF_B32, bx0 + 44, by0 + 44, eb ? "Switch frame generation?" : "Restore all settings?", "la", V_TX);
-    v_text(MGF_R21, bx0 + 44, by0 + 100, eb ? (v->cf_l1 ? v->cf_l1 : "") : "Every option goes back to the recommended", "la", mg_rgba(205, 212, 218, 255));
-    v_text(MGF_R21, bx0 + 44, by0 + 131, eb ? "The game shows 30 FPS for 1-2 seconds." : "value. Your preset becomes Recommended.", "la", mg_rgba(205, 212, 218, 255));
-    float xx = bx0 + 44; static const char *T2[2] = {"Restore", "Cancel"}, *T3[2] = {"Switch", "Cancel"}; const char *const *TB = eb ? T3 : T2;
+    v_text(MGF_B32, bx0 + 44, by0 + 44, eb ? "切换帧生成引擎？" : "恢复全部设置？", "la", V_TX);
+    v_text(MGF_R21, bx0 + 44, by0 + 100, eb ? (v->cf_l1 ? v->cf_l1 : "") : "所有选项将恢复为推荐设置，", "la", mg_rgba(205, 212, 218, 255));
+    v_text(MGF_R21, bx0 + 44, by0 + 131, eb ? "游戏会显示 30 FPS 约 1-2 秒。" : "预设将变为推荐。", "la", mg_rgba(205, 212, 218, 255));
+    float xx = bx0 + 44; static const char *T2[2] = {"恢复", "取消"}, *T3[2] = {"切换", "取消"}; const char *const *TB = eb ? T3 : T2;
     for (int k = 0; k < 2; k++) { float cx = xx + 17, cy = by1 - 52;
       mg_ring(V2(cx) + 1, V2(cy) + 1, 34, 4, V_W);
       if (!k) { mg_line(VP(cx - 7), VP(cy - 7), VP(cx + 7), VP(cy + 7), 4, V_W); mg_line(VP(cx - 7), VP(cy + 7), VP(cx + 7), VP(cy - 7), 4, V_W); }

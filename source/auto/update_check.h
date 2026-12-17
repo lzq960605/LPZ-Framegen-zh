@@ -46,7 +46,7 @@ static void *update_thread(void *arg) {
   if (p && (p = strchr(p + 10, '"'))) { p++; int i = 0; while (*p && *p != '"' && i < (int)sizeof tag - 1) { char c = *p++; if ((c >= '0' && c <= '9') || c == '.' || c == 'v' || c == 'V') tag[i++] = c; else break; } tag[i] = 0; }
   if (tag[0] && ver_newer(tag, LPZ_VERSION)) {
     FILE *u = fopen(UPDATE_FILE, "w"); if (u) { fprintf(u, "%s\n", tag); fclose(u); }
-    char m[140]; snprintf(m, sizeof m, "LPZ Framegen %s is out (you have %s). Download it on GitHub: Lilpez/LPZ-Framegen", tag, LPZ_VERSION); notify(m);
+    char m[140]; snprintf(m, sizeof m, "LPZ Framegen %s 已发布（当前 %s）。GitHub 下载：Lilpez/LPZ-Framegen", tag, LPZ_VERSION); notify(m);
     snprintf(line, sizeof line, "versao: %s disponivel (esta e %s)", tag, LPZ_VERSION); logf2(line);
   } else {
     remove(UPDATE_FILE);

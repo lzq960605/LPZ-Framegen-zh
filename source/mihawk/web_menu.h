@@ -86,7 +86,7 @@ static const char WEB_HTML[] =
 ".ds{color:#8a94a6;font-size:15px;margin:3px 0}.hp{color:#8a94a6;font-size:15px;min-height:20px;margin:4px 0}.hp.w{color:#ffb34d}.gap{height:10px}"
 ".ft{display:flex;justify-content:space-between;color:#8a94a6;font-size:14px;margin-top:14px;border-top:1px solid #ffffff14;padding-top:12px}.ft a{color:#48a0ff;cursor:pointer}"
 ".up{display:block;background:#40d678;color:#06140c;font-weight:700;text-decoration:none;padding:11px 14px;border-radius:12px;margin:0 0 14px}"
-".note{color:#606878;font-size:13px;text-align:center;margin-top:10px}</style></head><body><div class=p id=m>Loading...</div><script>"
+".note{color:#606878;font-size:13px;text-align:center;margin-top:10px}</style></head><body><div class=p id=m>加载中...</div><script>"
 "var P=0,S=0,busy=0;function q(u,o){return fetch(u,o).then(function(r){return r.json()})}"
 "function load(){if(busy)return;q('/state?p='+P+'&s='+S).then(draw).catch(function(){})}"
 "function act(i,k){busy=1;S=i;q('/act?p='+P+'&s='+i+'&k='+k,{method:'POST'}).then(function(j){busy=0;draw(j)}).catch(function(){busy=0})}"
@@ -96,13 +96,13 @@ static const char WEB_HTML[] =
 "else if(r.k==1)h+=\"<div class='r\"+c+\"' \"+on+\"act(\"+r.it+\",\\\"r\\\")'><span class=lb>\"+e(r.l)+\"</span><span class='tg\"+(r.on?' on':'')+\"'></span></div>\";"
 "else if(r.k==2){var sg='';if(r.n>0){sg='<span class=sg>';for(var x=0;x<r.n;x++)sg+='<i'+(x<=r.b?' class=a':'')+'></i>';sg+='</span>'}"
 "h+=\"<div class='r\"+c+\"' \"+on+\"sel(\"+r.it+\")'><span class=lb>\"+e(r.l)+\"</span><span class=v>\"+sg+\"<span class=ar onclick='event.stopPropagation();act(\"+r.it+\",\\\"l\\\")'>&#8249;</span><span class='\"+(r.w?'w':r.dim?'d':'')+\"'>\"+e(r.v)+\"</span><span class=ar onclick='event.stopPropagation();act(\"+r.it+\",\\\"r\\\")'>&#8250;</span></span></div>\"}"
-"else if(r.k==3)h+=\"<div class='r\"+c+\"' \"+on+\"if(confirm(\\\"Send the LPZ log to the developer?\\\"))act(\"+r.it+\",\\\"x\\\")'><span class=lb>\"+e(r.l)+'</span></div>';"
+"else if(r.k==3)h+=\"<div class='r\"+c+\"' \"+on+\"if(confirm(\\\"把 LPZ 日志发给开发者？\\\"))act(\"+r.it+\",\\\"x\\\")'><span class=lb>\"+e(r.l)+'</span></div>';"
 "else if(r.k==4)h+=\"<div class='r\"+c+\"' \"+on+\"go(1,0)'><span class=lb>\"+e(r.l)+\"</span><span class=ar>&#8250;</span></div>\";"
 "else if(r.k==6){var d='';for(var x=0;x<r.n;x++)d+='<i'+(x==r.b?' class=a':'')+'></i>';h+=\"<div class='ps\"+c+\"' \"+on+\"sel(\"+r.it+\")'><span onclick='event.stopPropagation();act(\"+r.it+\",\\\"l\\\")'>&#8249;</span>\"+e(r.l)+\"<span onclick='event.stopPropagation();act(\"+r.it+\",\\\"r\\\")'>&#8250;</span></div><div class=dots>\"+d+'</div>'}"
 "else if(r.k==7)h+='<div class=ds>'+e(r.l)+'</div>';else if(r.k==8)h+=\"<div class='hp\"+(r.w?' w':'')+\"'>\"+e(r.l)+'</div>';else if(r.k==10)h+='<div class=gap></div>';"
-"else if(r.k==9)h+='<div class=ft>'+(j.page?\"<a onclick='go(0,3)'>&#8249; Back</a>\":'<span>Menu in game: '+e(r.v)+'</span>')+'<span>Saved automatically</span></div>'}"
+"else if(r.k==9)h+='<div class=ft>'+(j.page?\"<a onclick='go(0,3)'>&#8249; 返回</a>\":'<span>游戏内菜单：'+e(r.v)+'</span>')+'<span>Saved automatically</span></div>'}"
 "if(j.upd)h=\"<a class=up href='https://github.com/Lilpez/LPZ-Framegen/releases/latest' target=_blank>LPZ Framegen \"+e(j.upd)+\" is out. Download it on GitHub &#8250;</a>\"+h;"
-"document.getElementById('m').innerHTML=h+'<div class=note>'+(j.game?'Changes apply in the game right away.':'')+'</div>'}"
+"document.getElementById('m').innerHTML=h+'<div class=note>'+(j.game?'修改会立即在游戏中生效。':'')+'</div>'}"
 "function sel(i){S=i;load()}load();setInterval(load,1500)</script></body></html>";
 
 static void web_serve(int s) {
@@ -119,7 +119,7 @@ static void web_serve(int s) {
       uint32_t bt = kc == 'r' ? BT_RIGHT : kc == 'l' ? BT_LEFT : kc == 'x' ? BT_CROSS : 0;
       int skip = (!p && (sl == IT_ADV || sl == IT_CLOSE)) || (p && sl == AV_BACK) || (p && sl == AV_REPORT && bt != BT_CROSS);   /* paginas: na propria pagina */
       if (bt && !skip) { int gp = g_page, gs = g_sel; menu_change(p, sl, bt); g_page = gp; g_sel = gs;
-        if (!p && sl == IT_GEN && !g_menu_open && lossless_ready()) snprintf(g_msg, sizeof g_msg, "  Switching generator...");
+        if (!p && sl == IT_GEN && !g_menu_open && lossless_ready()) snprintf(g_msg, sizeof g_msg, "  正在切换引擎...");
         web_after(); }
     }
     bl = web_state(body, sizeof body, p, sl);

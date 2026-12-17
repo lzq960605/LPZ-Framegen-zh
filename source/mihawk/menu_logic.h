@@ -40,7 +40,7 @@ static const struct combo COMBOS[] = {
 };
 #define NCOMBOS ((int)(sizeof COMBOS / sizeof COMBOS[0]))
 
-static const char *SHARP_NAME[] = {"Off", "1 (soft)", "2", "3", "4 (default)", "5", "6 (strong)"};
+static const char *SHARP_NAME[] = {"关闭", "1 (柔和)", "2", "3", "4 (默认)", "5", "6 (强)"};
 static const float SHARP_VAL[] = {-1.0f, 2.0f, 1.5f, 1.1f, 0.7f, 0.45f, 0.2f};   /* RCAS: scale = 2^-value */
 #define NSHARP 7
 static const int RES_VAL[] = {50, 55, 60, 65, 67};
@@ -52,7 +52,7 @@ struct settings {
 static struct settings g_set = {1, 8, 1, 4, 2, 0, 0, 1, 0, 1, 0, 49, 0};   /* (RC21c) XRS Smoothing Off by default */   /* (RC18) Recommended: 55%, sharpness 4, XRS Smoothing On */   /* (RC13) 55%, XRS Smoothing (blur2) off = the approved XRS */   /* defaults: (RC9) XRS Sync, Recommended preset, queue 2, no on-screen FPS, motion blur on */
 static const int FLUXO_PCT[] = {50, 65, 75};
 static const char *const MODO_CFG[] = {"mihawk", "lossless", "qualidade", "vetores", "captura", "hibrido", "guard", "mihawkguard", "baixalat", "warp", "fsr3", "fsr3h", "fsr3p", "fsr3o"};
-static const char *const MODO_NAME[] = {"MihawkGen (no Guard)", "Lossless", "Lossless Quality", "Game vectors", "Capture (test)", "Lossless + vectors", "Lossless + Guard", "MihawkGen + Guard", "XRS", "Camera Warp (test)", "FSR 3 + Guard (test)", "FSR 3 + Guard HUD (test)", "FSR 3 + Guard safe (test)", "FSR 3 optical flow (test)"};
+static const char *const MODO_NAME[] = {"MihawkGen（无 Guard）", "Lossless", "Lossless 高质量", "游戏矢量", "采集（测试）", "Lossless + 矢量", "Lossless + Guard", "MihawkGen + Guard", "XRS", "镜头扭曲（测试）", "FSR 3 + Guard（测试）", "FSR 3 + Guard HUD（测试）", "FSR 3 + Guard 安全（测试）", "FSR 3 光流（测试）"};
 /* order in the menu (Quality and Capture only through the config) */
 static const int MODO_CICLO[] = {6, 7, 1, 0};
 #define NCICLO 4
@@ -62,9 +62,9 @@ static const int MODO_CICLO[] = {6, 7, 1, 0};
 struct preset { const char *name, *d1, *d2; int fx, blur; };
 /* A preset only selects the image fixes (Guard switches, fx) and the motion blur; the generator is chosen separately. */
 static const struct preset PRESETS[] = {
-  {"Balanced",    "Best image: all image fixes.",          "Heavier. Needs SDR.",             23, 0},   /* no motion blur */
-  {"Recommended", "Lightest: character + subtitle fix.",      "What most players should use.",   49, 0},
-  {"Custom",      "Your own mix, set in More settings:",   "image fixes and sharpness.", -1, 0},
+  {"均衡",    "最佳画质：全部图像修复。",          "开销更大，需 SDR。",             23, 0},   /* no motion blur */
+  {"推荐", "最轻量：仅角色和字幕修复。",      "多数玩家推荐。",   49, 0},
+  {"自定义",      "自选组合，在更多设置中调整：",   "图像修复与锐度。", -1, 0},
 };
 #define NPRESET 3
 #define PRESET_CUSTOM 2
@@ -120,7 +120,7 @@ __attribute__((unused)) static int res1440n_pct(void) { return g_res1440 >= 50 &
 /* same rule as boot3: res_1080 from the config (50..100), else render resolution x 2 up to 100% */
 __attribute__((unused)) static int res1080n_pct(void) { int p = RES_VAL[g_res_boot] * 2; return g_res1080 >= 50 && g_res1080 <= 100 ? g_res1080 : p > 100 ? 100 : p; }
 /* Motion blur = the XRS blur (tune blur2, EXT 96/97, live): only with XRS. NULL = available; otherwise the short reason. */
-static const char *blur_off_why(void) { return g_set.modo == 8 ? 0 : "XRS only"; }
+static const char *blur_off_why(void) { return g_set.modo == 8 ? 0 : "仅 XRS"; }
 static void blur_apply(void);   /* menu_big.h: writes blur2/blur2m to tune.txt (live, no list rebuild) */
 __attribute__((unused)) static int res1440_pct(void) { return g_res1440 >= 50 && g_res1440 < 67 ? g_res1440 : 67; }
 
@@ -299,72 +299,72 @@ static void ui_build(void) {
   ((uint32_t *)g_ui)[12] = FXWORD();   /* Guard switches + motion blur (shaders read word 12) */
   g_ov_dirty = 1;
   char v[64]; const char *h1 = "", *h2 = "";
-  ui_line(0, 5, g_page ? "  LPZ FRAMEGEN  >  More settings" : "  LPZ FRAMEGEN");
-  ui_line(1, 3, "  60 FPS keeps running behind this menu");
+  ui_line(0, 5, g_page ? "  LPZ 帧生成  >  更多设置" : "  LPZ 帧生成");
+  ui_line(1, 3, "  菜单打开期间 60 FPS 仍在后台运行");
   if (!g_page) {
     const struct preset *pr = &PRESETS[g_set.preset];
-    ui_item(3, g_sel == IT_FG, "Frame generation", g_set.fg ? "On" : "Off");
-    ui_item(4, g_sel == IT_GEN, "Generator", gen_name());
-    ui_item(5, g_sel == IT_PRESET, "Preset", HDR_LIM ? "Recommended (HDR)" : pr->name);
+    ui_item(3, g_sel == IT_FG, "帧生成", g_set.fg ? "开" : "关");
+    ui_item(4, g_sel == IT_GEN, "生成引擎", gen_name());
+    ui_item(5, g_sel == IT_PRESET, "预设", HDR_LIM ? "推荐 (HDR)" : pr->name);
     char d[64];
     snprintf(d, sizeof d, "     %s", pr->d1); ui_line(6, 6, d);
     snprintf(d, sizeof d, "     %s", pr->d2); ui_line(7, 6, d);
-    ui_action(9, g_sel == IT_ADV, "More settings  >");
-    ui_action(10, g_sel == IT_CLOSE, "Save and close");
+    ui_action(9, g_sel == IT_ADV, "更多设置  >");
+    ui_action(10, g_sel == IT_CLOSE, "保存并关闭");
     switch (g_sel) {
 #ifdef LPZ_XRS_ONLY
-    case IT_FG: h1 = "Turns 30 FPS into 60 FPS. 4K output, SDR only.";
+    case IT_FG: h1 = "把 30 FPS 变成 60 FPS。仅 4K 输出、SDR。";
 #else
-    case IT_FG: h1 = "Turns 30 FPS into 60 FPS.";
+    case IT_FG: h1 = "把 30 FPS 变成 60 FPS。";
 #endif
-    snprintf(v, sizeof v, "Quick on/off: hold %s", COMBOS[g_set.c_fg].name); h2 = v; break;
+    snprintf(v, sizeof v, "快速开关：长按 %s", COMBOS[g_set.c_fg].name); h2 = v; break;
     case IT_GEN:
-      if (g_set.modo == 8) { h1 = "XRS: 60 FPS with no extra input lag."; h2 = "4K output, SDR only. In HDR, MihawkGen runs."; break; }
-      h1 = "MihawkGen: built in, works for everyone.";
-      h2 = lossless_ready() ? "Lossless: lighter on the console." : "Lossless: needs your Lossless Scaling files."; break;
-    case IT_PRESET: if (g_set.modo == 8) { h1 = "Recommended: the tested setup."; h2 = "Changing an option = Custom."; break; }
-      h1 = "Recommended: lighter.  Balanced: best image."; h2 = "Custom: your own mix in More settings."; break;
-    case IT_ADV: h1 = "Sharpness, resolution, input lag, FPS counter,"; h2 = "game tweaks and shortcuts."; break;
-    case IT_CLOSE: h1 = "Saves your settings and closes this menu."; break;
-    case IT_BIG: h1 = "Every setting: frame gen, advanced,"; h2 = "image, overlay and codes."; break;
-    case IT_OVL: h1 = "Off \xC2\xB7 FPS \xC2\xB7 Summary \xC2\xB7 Debug."; h2 = "Position: Full menu > Interface."; break;
+      if (g_set.modo == 8) { h1 = "XRS：60 FPS，不增加输入延迟。"; h2 = "仅 4K 输出、SDR。HDR 下使用 MihawkGen。"; break; }
+      h1 = "MihawkGen：内置，所有主机可用。";
+      h2 = lossless_ready() ? "Lossless：更省 GPU。" : "Lossless：需要你自己的 Lossless 文件。"; break;
+    case IT_PRESET: if (g_set.modo == 8) { h1 = "推荐：已验证的配置。"; h2 = "改动任意选项即变为自定义。"; break; }
+      h1 = "推荐：更轻量。均衡：最佳画质。"; h2 = "自定义：在更多设置中自选组合。"; break;
+    case IT_ADV: h1 = "锐度、分辨率、输入延迟、帧率显示，"; h2 = "游戏调整与快捷键。"; break;
+    case IT_CLOSE: h1 = "保存设置并关闭此菜单。"; break;
+    case IT_BIG: h1 = "全部设置：帧生成、高级选项、"; h2 = "画面、覆盖层与配置码。"; break;
+    case IT_OVL: h1 = "关闭 · FPS · 摘要 · 调试。"; h2 = "位置：完整菜单 > 界面。"; break;
     }
   } else {
-    snprintf(v, sizeof v, "%d%%%s", RES_VAL[g_set.res], g_set.res != g_res_boot ? " (restart)" : "");
-    ui_item(1, g_sel == AV_FIX, "Image fixes", HDR_LIM ? "Light (HDR)" : g_set.fx == (int)FX_FULL ? "Full" : g_set.fx == (int)FX_PERF ? "Light" : "Custom");
-    ui_item(3, g_sel == AV_SHARP, "Sharpness", SHARP_NAME[g_set.sharp]);
-    ui_item(4, g_sel == AV_RES, "Render resolution", v);
-    ui_item(5, g_sel == AV_FILA, "Input lag", g_set.fila == 3 ? "Smoother" : g_set.fila ? "Lower lag" : "Unlimited");
-    ui_item(6, g_sel == AV_FPS, "FPS counter", g_set.fps ? "On" : "Off");
-    if (0) ui_item(7, g_sel == AV_HDR, "HDR mode", g_hdr_opt ? (g_hdr_opt != g_hdr_boot ? "Experimental (restart)" : "Experimental") : (g_hdr_opt != g_hdr_boot ? "Off (restart)" : "Off"));
-    ui_item(9, g_sel == AV_WEATHER, "Built-in weather fix", g_weather ? (g_weather != g_weather_boot ? "On (restart)" : "On") : (g_weather != g_weather_boot ? "Off (restart)" : "Off"));
-    ui_item(8, g_sel == AV_VIG, "Vignette", g_no_vig ? (g_no_vig != g_vig_boot ? "Off (restart)" : "Off") : (g_no_vig != g_vig_boot ? "On (restart)" : "On"));
-    ui_item(7, g_sel == AV_GFX, "Lighter graphics", g_set.gfx ? (g_set.gfx != g_gfx_boot ? "Off (restart)" : "Off") : (g_set.gfx != g_gfx_boot ? "On (restart)" : "On"));
-    ui_item(10, g_sel == AV_CMENU, "Menu shortcut", COMBOS[g_set.c_menu].name);
-    ui_action(11, g_sel == AV_REPORT, "Report a problem");   /* Back: circle button */
+    snprintf(v, sizeof v, "%d%%%s", RES_VAL[g_set.res], g_set.res != g_res_boot ? "（需重启）" : "");
+    ui_item(1, g_sel == AV_FIX, "画面修复", HDR_LIM ? "轻度 (HDR)" : g_set.fx == (int)FX_FULL ? "完整" : g_set.fx == (int)FX_PERF ? "轻度" : "自定义");
+    ui_item(3, g_sel == AV_SHARP, "锐度", SHARP_NAME[g_set.sharp]);
+    ui_item(4, g_sel == AV_RES, "渲染分辨率", v);
+    ui_item(5, g_sel == AV_FILA, "输入延迟", g_set.fila == 3 ? "更平滑" : g_set.fila ? "更低延迟" : "不限制");
+    ui_item(6, g_sel == AV_FPS, "帧率显示", g_set.fps ? "开" : "关");
+    if (0) ui_item(7, g_sel == AV_HDR, "HDR 模式", g_hdr_opt ? (g_hdr_opt != g_hdr_boot ? "实验性（需重启）" : "实验性") : (g_hdr_opt != g_hdr_boot ? "关（需重启）" : "关"));
+    ui_item(9, g_sel == AV_WEATHER, "内置天气修复", g_weather ? (g_weather != g_weather_boot ? "开（需重启）" : "开") : (g_weather != g_weather_boot ? "关（需重启）" : "关"));
+    ui_item(8, g_sel == AV_VIG, "暗角", g_no_vig ? (g_no_vig != g_vig_boot ? "关（需重启）" : "关") : (g_no_vig != g_vig_boot ? "开（需重启）" : "开"));
+    ui_item(7, g_sel == AV_GFX, "精简画面", g_set.gfx ? (g_set.gfx != g_gfx_boot ? "关（需重启）" : "关") : (g_set.gfx != g_gfx_boot ? "开（需重启）" : "开"));
+    ui_item(10, g_sel == AV_CMENU, "菜单快捷键", COMBOS[g_set.c_menu].name);
+    ui_action(11, g_sel == AV_REPORT, "反馈问题");   /* Back: circle button */
     switch (g_sel) {
-    case AV_RES: h1 = "Lower = lighter. Needs a game restart.";
-      h2 = RES_VAL[g_set.res] >= 67 ? "Heavy: may cause stutter or issues." : "55% is the recommended value."; break;
-    case AV_FIX: h1 = "Full: all image fixes (heavier).  Light: character"; h2 = "+ subtitle only.  Changing it switches to Custom."; break;
-    case AV_BLUR: h1 = "Blurs things that move fast."; h2 = "XRS only. Your character stays sharp."; break;
-    case AV_SHARP: h1 = "Sharpens the image.  4 is the default."; break;
-    case AV_FILA: h1 = "Lower lag: faster controls (default)."; h2 = "Smoother: steadier pacing, a bit more lag."; break;
-    case AV_FPS: h1 = "Shows the frame rate in the corner."; break;
-    case AV_BIG: h1 = "Opens the full LPZ menu with every setting."; h2 = "Pauses the game when it can."; break;
-    case AV_WEATHER: h1 = "Rain, storms, fog and seasons (Classic fix)."; h2 = "Off: use VI-Patch's Weather fix. Needs a game restart."; break;
-    case AV_VIG: h1 = "The dark screen edges when driving/aiming."; h2 = "Off removes them. Needs a game restart."; break;
-    case AV_HDR: h1 = "With PS5 HDR on: 60 FPS, fewer fixes."; h2 = "Turn PS5 HDR off for the best image."; break;
-    case AV_CMENU: h1 = "Hold these buttons to open this menu."; h2 = "L3+R3 options avoid L1+R1 (cheat codes)."; break;
-    case AV_GFX: h1 = "Lighter shadows and fog: smoother 60 FPS."; h2 = "Turn off if another patch sets graphics."; break;
-    case AV_NAT: h1 = "4K is best. 1440p/1080p: beta (map, phone)."; h2 = "Auto: what your PS5 sends. Needs a game restart."; break;
-    case AV_REPORT: h1 = "Only if something went wrong: sends the LPZ log."; { static char idl[48]; snprintf(idl, sizeof idl, "Your ID: %s  (tell it to the dev)", g_player_id); h2 = idl; } break;
-    case AV_BACK: h1 = "Back to the main page."; break;
+    case AV_RES: h1 = "越低越轻量。需重启游戏。";
+      h2 = RES_VAL[g_set.res] >= 67 ? "偏高：可能卡顿或出错。" : "推荐使用 55%。"; break;
+    case AV_FIX: h1 = "完整：全部画面修复（更重）。轻度：仅角色"; h2 = "和字幕。更改后变为自定义。"; break;
+    case AV_BLUR: h1 = "让快速移动的物体模糊。"; h2 = "仅 XRS 可用。角色保持清晰。"; break;
+    case AV_SHARP: h1 = "提高画面锐度。4 为默认值。"; break;
+    case AV_FILA: h1 = "更低延迟：操作更跟手（默认）。"; h2 = "更平滑：节奏更稳，延迟略高。"; break;
+    case AV_FPS: h1 = "在屏幕角落显示帧率。"; break;
+    case AV_BIG: h1 = "打开包含全部设置的 LPZ 完整菜单。"; h2 = "条件允许时会暂停游戏。"; break;
+    case AV_WEATHER: h1 = "雨、风暴、雾与季节（经典修复）。"; h2 = "关闭则使用 VI-Patch 的天气修复。需重启游戏。"; break;
+    case AV_VIG: h1 = "驾驶/瞄准时屏幕四周的暗角。"; h2 = "关闭可去掉暗角。需重启游戏。"; break;
+    case AV_HDR: h1 = "PS5 开启 HDR 时：60 FPS，修复较少。"; h2 = "想要最佳画质请关闭 PS5 的 HDR。"; break;
+    case AV_CMENU: h1 = "长按这些按键打开此菜单。"; h2 = "L3+R3 组合可避开 L1+R1（金手指）。"; break;
+    case AV_GFX: h1 = "精简阴影与雾：60 FPS 更稳。"; h2 = "若其他补丁修改画面请关闭。"; break;
+    case AV_NAT: h1 = "推荐 4K。1440p/1080p：测试版（地图、手机）。"; h2 = "自动：跟随 PS5 输出。需重启游戏。"; break;
+    case AV_REPORT: h1 = "仅在出问题时使用：发送 LPZ 日志。"; { static char idl[48]; snprintf(idl, sizeof idl, "你的 ID：%s（请告诉开发者）", g_player_id); h2 = idl; } break;
+    case AV_BACK: h1 = "返回主页面。"; break;
     }
   }
   { char d[64]; snprintf(d, sizeof d, "  %s", h1); ui_line(12, 6, d); snprintf(d, sizeof d, "  %s", h2); ui_line(13, 6, d); }
   snprintf(g_h1, sizeof g_h1, "%s", h1); snprintf(g_h2, sizeof g_h2, "%s", h2);
   g_hwarn = g_page && g_sel == AV_HDR;
-  ui_line(14, 3, "  D-pad: select and change  ·  O: close");
+  ui_line(14, 3, "  方向键：选择/切换  ·  ○：关闭");
   ui_line(15, 4, g_msg[0] ? g_msg : "");
 }
 
@@ -401,8 +401,8 @@ static void menu_view_tabs(struct mt_view *v) {
 #ifdef LPZ_XRS_ONLY
   v->compact = 1; v->tab = 0;
   { static char idv[24]; snprintf(idv, sizeof idv, "ID %s", g_player_id);
-    v->r[v->n++] = (struct mt_row){MT_TOGGLE, (uint8_t)g_set.fg, 0, 0, 0, 0, 0, "Frame generation", 0};
-    v->r[v->n++] = (struct mt_row){MT_TOGGLE, (uint8_t)g_set.fps, 0, 0, 0, 0, 0, "FPS counter", 0};
+    v->r[v->n++] = (struct mt_row){MT_TOGGLE, (uint8_t)g_set.fg, 0, 0, 0, 0, 0, "帧生成", 0};
+    v->r[v->n++] = (struct mt_row){MT_TOGGLE, (uint8_t)g_set.fps, 0, 0, 0, 0, 0, "帧率显示", 0};
     (void)idv; }
   uint8_t l[16]; int n = 0; (void)l;
 #else
@@ -410,27 +410,27 @@ static void menu_view_tabs(struct mt_view *v) {
   if (!g_tab) n = 0;
 #endif
   for (int i = 0; i < n; i++) switch (l[i]) {
-    case AV_SHARP: snprintf(val[0], sizeof val[0], "%s", g_set.sharp ? (char[2]){(char)('0' + g_set.sharp), 0} : "Off");
-      TR(MT_VALUE, 0, 0, 0, 0, NSHARP - 1, (int8_t)(g_set.sharp - 1), "Sharpness", val[0]); break;
-    case AV_FIX: TR(MT_VALUE, 0, 0, 0, 0, 0, 0, "Image fixes", g_set.fx == (int)FX_FULL ? "Full" : g_set.fx == (int)FX_PERF ? "Light" : "Custom"); break;
-    case AV_NAT: { const char *tv = g_tv_res == 1440 ? "Auto (1440p)" : g_tv_res == 1080 || g_tv_res == 720 ? "Auto (1080p)" : g_tv_res == 2160 ? "Auto (4K)" : "Auto";
-      if (g_set.modo == 8) { TR(MT_VALUE, 0, 1, 0, 1, 0, 0, "Output resolution", "4K (XRS)"); break; }   /* XRS only runs at 4K */
-      snprintf(val[3], sizeof val[3], "%s%s", g_saida == -1 ? tv : g_saida == 1080 ? "1080p" : g_saida == 1440 ? "1440p" : "4K", g_saida != g_saida_boot ? " (restart)" : "");
-      TR(MT_VALUE, 0, 0, (uint8_t)(g_saida != g_saida_boot), 0, 0, 0, "Output resolution", val[3]); } break;
+    case AV_SHARP: snprintf(val[0], sizeof val[0], "%s", g_set.sharp ? (char[2]){(char)('0' + g_set.sharp), 0} : "关闭");
+      TR(MT_VALUE, 0, 0, 0, 0, NSHARP - 1, (int8_t)(g_set.sharp - 1), "锐度", val[0]); break;
+    case AV_FIX: TR(MT_VALUE, 0, 0, 0, 0, 0, 0, "画面修复", g_set.fx == (int)FX_FULL ? "完整" : g_set.fx == (int)FX_PERF ? "轻度" : "自定义"); break;
+    case AV_NAT: { const char *tv = g_tv_res == 1440 ? "自动 (1440p)" : g_tv_res == 1080 || g_tv_res == 720 ? "自动 (1080p)" : g_tv_res == 2160 ? "自动 (4K)" : "自动";
+      if (g_set.modo == 8) { TR(MT_VALUE, 0, 1, 0, 1, 0, 0, "输出分辨率", "4K (XRS)"); break; }   /* XRS only runs at 4K */
+      snprintf(val[3], sizeof val[3], "%s%s", g_saida == -1 ? tv : g_saida == 1080 ? "1080p" : g_saida == 1440 ? "1440p" : "4K", g_saida != g_saida_boot ? "（需重启）" : "");
+      TR(MT_VALUE, 0, 0, (uint8_t)(g_saida != g_saida_boot), 0, 0, 0, "输出分辨率", val[3]); } break;
     case AV_RES: snprintf(val[1], sizeof val[1], "%d%%", RES_VAL[g_set.res]);
-      TR(MT_VALUE, 0, 0, (uint8_t)(g_set.res != g_res_boot || RES_VAL[g_set.res] <= 50), 0, 0, 0, "Render resolution", val[1]); break;
-    case AV_FILA: TR(MT_VALUE, 0, 0, 0, 0, 0, 0, "Input lag", g_set.fila == 3 ? "Smoother" : g_set.fila ? "Lower lag" : "Unlimited"); break;
-    case AV_FPS: TR(MT_TOGGLE, (uint8_t)g_set.fps, 0, 0, 0, 0, 0, "FPS counter", 0); break;
-    case AV_GFX: TR(MT_TOGGLE, (uint8_t)!g_set.gfx, 0, 0, 0, 0, 0, "Lighter graphics", 0); break;
-    case AV_VIG: TR(MT_TOGGLE, (uint8_t)!g_no_vig, 0, 0, 0, 0, 0, "Vignette", 0); break;
-    case AV_WEATHER: TR(MT_TOGGLE, (uint8_t)g_weather, 0, 0, 0, 0, 0, "Weather fix", 0); break;
-    case AV_CMENU: TR(MT_VALUE, 0, 1, 0, 0, 0, 0, "Menu shortcut", combo_pretty(g_set.c_menu)); break;
-    case AV_REPORT: snprintf(val[2], sizeof val[2], "ID %s", g_player_id); TR(MT_ACTION, 0, 1, 0, 1, 0, 0, "Report a problem", val[2]); break;
-    case AV_BIG: TR(MT_ACTION, 0, 1, 0, 1, 0, 0, "Full menu", "All settings"); break;
+      TR(MT_VALUE, 0, 0, (uint8_t)(g_set.res != g_res_boot || RES_VAL[g_set.res] <= 50), 0, 0, 0, "渲染分辨率", val[1]); break;
+    case AV_FILA: TR(MT_VALUE, 0, 0, 0, 0, 0, 0, "输入延迟", g_set.fila == 3 ? "更平滑" : g_set.fila ? "更低延迟" : "不限制"); break;
+    case AV_FPS: TR(MT_TOGGLE, (uint8_t)g_set.fps, 0, 0, 0, 0, 0, "帧率显示", 0); break;
+    case AV_GFX: TR(MT_TOGGLE, (uint8_t)!g_set.gfx, 0, 0, 0, 0, 0, "精简画面", 0); break;
+    case AV_VIG: TR(MT_TOGGLE, (uint8_t)!g_no_vig, 0, 0, 0, 0, 0, "暗角", 0); break;
+    case AV_WEATHER: TR(MT_TOGGLE, (uint8_t)g_weather, 0, 0, 0, 0, 0, "天气修复", 0); break;
+    case AV_CMENU: TR(MT_VALUE, 0, 1, 0, 0, 0, 0, "菜单快捷键", combo_pretty(g_set.c_menu)); break;
+    case AV_REPORT: snprintf(val[2], sizeof val[2], "ID %s", g_player_id); TR(MT_ACTION, 0, 1, 0, 1, 0, 0, "反馈问题", val[2]); break;
+    case AV_BIG: TR(MT_ACTION, 0, 1, 0, 1, 0, 0, "完整菜单", "全部设置"); break;
   }
   #undef TR
   if (*msg) { v->help1 = msg; v->help2 = ""; v->help_warn = 0; } else { v->help1 = g_h1; v->help2 = g_h2; v->help_warn = g_hwarn; }
-  v->close_label = g_tab ? "Back" : "Close"; v->shortcut = combo_pretty(g_set.c_menu);
+  v->close_label = g_tab ? "返回" : "关闭"; v->shortcut = combo_pretty(g_set.c_menu);
 }
 static void menu_view(struct md_view *v) {
   int n = 0; static char val[4][48];
@@ -464,7 +464,7 @@ static void menu_view(struct md_view *v) {
     if (!HDR_LIM) {
       ROW(MD_VALUE, g_sel == AV_FIX, 0, 0, 0, 0, 0, "Image fixes", g_set.fx == (int)FX_FULL ? "Full" : g_set.fx == (int)FX_PERF ? "Light" : "Custom");
     }
-    snprintf(val[1], sizeof val[1], "%s", g_set.sharp ? (char[2]){(char)('0' + g_set.sharp), 0} : "Off");
+    snprintf(val[1], sizeof val[1], "%s", g_set.sharp ? (char[2]){(char)('0' + g_set.sharp), 0} : "关闭");
     ROW(MD_VALUE, g_sel == AV_SHARP, 0, NSHARP - 1, (int8_t)(g_set.sharp - 1), 0, 0, "Sharpness", val[1]);
     snprintf(val[0], sizeof val[0], "%d%%", RES_VAL[g_set.res]);
     if (g_native && g_out_res == 1080) { int nr = RES_VAL[g_set.res] * 2; if (nr > 100) nr = 100; if (g_res1080 >= 50 && g_res1080 <= 100) nr = g_res1080;
@@ -473,8 +473,8 @@ static void menu_view(struct md_view *v) {
       snprintf(val[0], sizeof val[0], "%dx%d", 2560 * nr / 100, 1440 * nr / 100); }
     ROW(MD_VALUE, g_sel == AV_RES, 0, 2, (int8_t)(RES_VAL[g_set.res] > 50 ? 1 : 0), 0, (uint8_t)(g_set.res != g_res_boot || RES_VAL[g_set.res] <= 50), "Render resolution", val[0]);
     /* Output resolution: 4K (default), 1440p, 1080p; takes effect after restarting the game (orange until then) */
-    { const char *tv = g_tv_res == 1440 ? "Auto (1440p)" : g_tv_res == 1080 || g_tv_res == 720 ? "Auto (1080p)" : g_tv_res == 2160 ? "Auto (4K)" : "Auto";
-      snprintf(val[2], sizeof val[2], "%s%s", g_saida == -1 ? tv : g_saida == 1080 ? "1080p" : g_saida == 1440 ? "1440p" : "4K", g_saida != g_saida_boot ? " (restart)" : ""); }
+    { const char *tv = g_tv_res == 1440 ? "自动 (1440p)" : g_tv_res == 1080 || g_tv_res == 720 ? "自动 (1080p)" : g_tv_res == 2160 ? "自动 (4K)" : "自动";
+      snprintf(val[2], sizeof val[2], "%s%s", g_saida == -1 ? tv : g_saida == 1080 ? "1080p" : g_saida == 1440 ? "1440p" : "4K", g_saida != g_saida_boot ? "（需重启）" : ""); }
     ROW(MD_VALUE, g_sel == AV_NAT, 0, 0, 0, 0, (uint8_t)(g_saida != g_saida_boot), "Output resolution", val[2]);
     ROW(MD_GAP, 0, 0, 24, 0, 0, 0, 0, 0);
     ROW(MD_VALUE, g_sel == AV_FILA, 0, 0, 0, 0, 0, "Input lag", g_set.fila == 3 ? "Smoother" : g_set.fila ? "Lower lag" : "Unlimited");
@@ -528,42 +528,42 @@ static void menu_change(int page, int sel, uint32_t pressed) {
       if (lossless_ready()) ord[n++] = 6;
       for (int i = 0; i < n; i++) if (ord[i] == g_set.modo) at = i;
       g_set.modo = ord[(at + n + d) % n];
-      if (!lossless_ready() && g_out_res && access("/data/lpz/lossless.pack", R_OK) == 0) snprintf(g_msg, sizeof g_msg, "  Lossless at %dp: make a new lossless.pack", g_out_res);
-      else snprintf(g_msg, sizeof g_msg, "  Generator changes when the menu closes");
+      if (!lossless_ready() && g_out_res && access("/data/lpz/lossless.pack", R_OK) == 0) snprintf(g_msg, sizeof g_msg, "  Lossless %dp：请重新生成 lossless.pack", g_out_res);
+      else snprintf(g_msg, sizeof g_msg, "  生成引擎将在关闭菜单后切换");
     }
     break;
   case IT_OVL: g_ovmode = (g_ovmode + 4 + d) % 4; g_set.fps = g_ovmode == 1; break;
   case IT_PRESET: if (g_set.modo == 8) { int pn = preset_next(); big_preset_set(pn < 0 ? 1 : pn); break; }   /* XRS: presets of the big menu (Custom only from the big menu) */
-    if (HDR_LIM) snprintf(g_msg, sizeof g_msg, "  HDR: Recommended only");
+    if (HDR_LIM) snprintf(g_msg, sizeof g_msg, "  HDR：仅推荐预设可用");
     else preset_apply((g_set.preset + NPRESET + d) % NPRESET); break;   /* Custom in the cycle: keeps what is in More settings */
   case IT_ADV: if (pressed & (BT_CROSS | BT_RIGHT)) { g_page = 1; g_sel = HDR_LIM ? AV_SHARP : 0; } break;   /* HDR fallback: the first 2 are hidden */
   case IT_CLOSE: if (pressed & BT_CROSS) { g_menu_open = 0; settings_save(); } break;
   case IT_BIG: if (pressed & (BT_CROSS | BT_RIGHT)) g_big_req = 1; break;   /* opens the big menu (main.c, big_present) */
   } else switch (sel) {
-  case AV_FIX: if (HDR_LIM) snprintf(g_msg, sizeof g_msg, "  HDR: Light only"); else g_set.fx = g_set.fx == (int)FX_FULL ? (int)FX_PERF : (int)FX_FULL; break;
-  case AV_BLUR: if (blur_off_why()) snprintf(g_msg, sizeof g_msg, "  XRS Smoothing: XRS only");
+  case AV_FIX: if (HDR_LIM) snprintf(g_msg, sizeof g_msg, "  HDR：仅轻度修复可用"); else g_set.fx = g_set.fx == (int)FX_FULL ? (int)FX_PERF : (int)FX_FULL; break;
+  case AV_BLUR: if (blur_off_why()) snprintf(g_msg, sizeof g_msg, "  XRS 平滑：仅 XRS 可用");
     else { g_set.blur = !g_set.blur; blur_apply(); } break;   /* live: blur2 0 / 4 (EXT 96/97 only) */
   case AV_RES: { static const int RI[4] = {0, 1, 2, 4}; int k = g_set.res >= 4 ? 3 : g_set.res > 2 ? 2 : g_set.res; g_set.res = RI[(k + 4 + d) % 4]; }   /* (RC9) 50 / 55 / 60 / 67% (67: "Heavy" warning) */
-    if (g_set.res != g_res_boot) snprintf(g_msg, sizeof g_msg, "  Resolution applies after game restart");
+    if (g_set.res != g_res_boot) snprintf(g_msg, sizeof g_msg, "  分辨率将在重启游戏后生效");
     break;
   case AV_SHARP: g_set.sharp = (g_set.sharp + NSHARP + d) % NSHARP; break;
   case AV_FILA: g_set.fila = g_set.fila == 2 ? 3 : 2; break;
   case AV_FPS: g_set.fps = !g_set.fps; g_ovmode = g_set.fps; break;   /* the FPS counter of the small menu = FPS mode */
-  case AV_WEATHER: g_weather = !g_weather; if (g_weather != g_weather_boot) snprintf(g_msg, sizeof g_msg, "  Weather fix applies after game restart"); break;
-  case AV_VIG: g_no_vig = !g_no_vig; if (g_no_vig != g_vig_boot) snprintf(g_msg, sizeof g_msg, "  Vignette applies after game restart"); break;
+  case AV_WEATHER: g_weather = !g_weather; if (g_weather != g_weather_boot) snprintf(g_msg, sizeof g_msg, "  天气修复将在重启游戏后生效"); break;
+  case AV_VIG: g_no_vig = !g_no_vig; if (g_no_vig != g_vig_boot) snprintf(g_msg, sizeof g_msg, "  暗角将在重启游戏后生效"); break;
   case AV_NAT:
     if (g_set.modo == 8) break;   /* (RC9) XRS: output fixed at 4K */
     { static const int OUTS[4] = {0, 1440, 1080, -1}; int k = g_saida == -1 ? 3 : g_saida == 1080 ? 2 : g_saida == 1440 ? 1 : 0;   /* 4K -> 1440p -> 1080p -> Auto */
     g_saida = OUTS[(k + 4 + d) % 4]; if (g_saida == 1440) g_nativo = 1; }   /* 1440p turns on the mode table (native); 1080p is always native */
-    if (g_saida != g_saida_boot) snprintf(g_msg, sizeof g_msg, "  Output resolution applies after game restart"); break;
-  case AV_HDR: g_hdr_opt = !g_hdr_opt; snprintf(g_msg, sizeof g_msg, "  HDR option applies after game restart"); break;
+    if (g_saida != g_saida_boot) snprintf(g_msg, sizeof g_msg, "  输出分辨率将在重启游戏后生效"); break;
+  case AV_HDR: g_hdr_opt = !g_hdr_opt; snprintf(g_msg, sizeof g_msg, "  HDR 选项将在重启游戏后生效"); break;
   case AV_CMENU: g_set.c_menu = (g_set.c_menu + NCOMBOS + d) % NCOMBOS;
     /* the on/off shortcut follows the family of the menu shortcut: with L3+R3 for the menu, neither uses L1+R1 */
     if (COMBOS[g_set.c_menu].mask & BT_L3) g_set.c_fg = (COMBOS[g_set.c_menu].mask & BT_RIGHT) ? 8 : 7;
     else if (COMBOS[g_set.c_fg].mask & BT_L3 || g_set.c_fg == g_set.c_menu) g_set.c_fg = g_set.c_menu == 1 ? 0 : 1;
     break;
-  case AV_GFX: g_set.gfx = !g_set.gfx; if (g_set.gfx != g_gfx_boot) snprintf(g_msg, sizeof g_msg, "  Graphics apply after game restart"); break;
-  case AV_REPORT: if ((pressed & BT_CROSS) && !g_report_req) { g_report_req = 1; snprintf(g_msg, sizeof g_msg, "  Sending the log..."); } break;
+  case AV_GFX: g_set.gfx = !g_set.gfx; if (g_set.gfx != g_gfx_boot) snprintf(g_msg, sizeof g_msg, "  画面调整将在重启游戏后生效"); break;
+  case AV_REPORT: if ((pressed & BT_CROSS) && !g_report_req) { g_report_req = 1; snprintf(g_msg, sizeof g_msg, "  正在发送日志..."); } break;
   case AV_BACK: if (pressed & (BT_CROSS | BT_LEFT)) { g_page = 0; g_sel = IT_ADV; } break;
   case AV_BIG: if (pressed & (BT_CROSS | BT_RIGHT)) g_big_req = 1; break;   /* opens the big menu (main.c, big_present) */
   }
@@ -600,7 +600,7 @@ static void menu_tick(pid_t pid, uint32_t b, uint64_t now_ms, FILE *log) {
   } else if (!g_combo_fired && g_hold_fg_ms && now_ms - g_hold_fg_ms >= 400) {
     g_combo_fired = 1; g_set.fg = !g_set.fg; settings_save();
     changed = live = 1;
-    notify(g_set.fg ? "LPZ: 60 FPS ON" : "LPZ: 60 FPS OFF (30 FPS)");
+    notify(g_set.fg ? "LPZ：60 FPS 已开启" : "LPZ：60 FPS 已关闭（30 FPS）");
     if (log) fprintf(log, "atalho: frame gen %d\n", g_set.fg);
   } else if (g_menu_open && g_big) {   /* big menu: L1/R1 switch tabs (so this comes before the shortcut-button test) */
     uint32_t nav = pressed, RP = BT_UP | BT_DOWN | BT_LEFT | BT_RIGHT;   /* the 4 directions repeat while held */
@@ -631,7 +631,7 @@ static void menu_tick(pid_t pid, uint32_t b, uint64_t now_ms, FILE *log) {
         if (pressed & (BT_CROSS | BT_RIGHT)) { g_tab = 1; g_focus = 1; g_msg[0] = 0; changed = 1; }
       } else {
         tab_sync();
-        if (d && g_page == 0 && g_sel == IT_GEN && !(pressed & BT_CROSS)) { snprintf(g_msg, sizeof g_msg, "  Press X to change the generator"); changed = 1; }   /* (RC12) engine only with X */
+        if (d && g_page == 0 && g_sel == IT_GEN && !(pressed & BT_CROSS)) { snprintf(g_msg, sizeof g_msg, "  按 ✕ 切换生成引擎"); changed = 1; }   /* (RC12) engine only with X */
         else if (d && !(g_page == 1 && g_sel == AV_REPORT && !(pressed & BT_CROSS))) { changed = live = 1; menu_change(g_page, g_sel, pressed); }
       }
       if (pressed & BT_CIRCLE) {
@@ -647,7 +647,7 @@ static void menu_tick(pid_t pid, uint32_t b, uint64_t now_ms, FILE *log) {
     if (nav & BT_UP) { do g_sel = (g_sel + nit - 1) % nit; while (item_hidden(g_page, g_sel)); changed = 1; }
     if (nav & BT_DOWN) { do g_sel = (g_sel + 1) % nit; while (item_hidden(g_page, g_sel)); changed = 1; }
     int d = (pressed & BT_RIGHT) ? 1 : (pressed & BT_LEFT) ? -1 : (pressed & BT_CROSS) ? 1 : 0;
-    if (d && g_page == 0 && g_sel == IT_GEN && !(pressed & BT_CROSS)) { snprintf(g_msg, sizeof g_msg, "  Press X to change the generator"); changed = 1; }   /* (RC12) engine only with X */
+    if (d && g_page == 0 && g_sel == IT_GEN && !(pressed & BT_CROSS)) { snprintf(g_msg, sizeof g_msg, "  按 ✕ 切换生成引擎"); changed = 1; }   /* (RC12) engine only with X */
     else if (d) { changed = live = 1; menu_change(g_page, g_sel, pressed); }
     if (pressed & BT_CIRCLE) {                         /* circle: on the advanced page go back; on the main page save and close */
       if (g_page) { g_page = 0; g_sel = IT_ADV; changed = 1; }

@@ -204,7 +204,7 @@ static void self_update(void) {
 int main(void) {
   mkdir("/data/lpz", 0777);
   /* (0002) antes de abrir o log: o auto.txt e do launcher que ja esta rodando */
-  if (another_launcher()) { notify("LPZ is already running. To load another version, restart the PS5"); return 1; }
+  if (another_launcher()) { notify("LPZ 已在运行。要加载其他版本请重启 PS5"); return 1; }
   /* (0036) um log so: launcher, boot3 e frame gen escrevem em /data/lpz/LPZ_LOG.txt (cada um abre em "a", sem buffer, uma
    * linha por escrita). O da carga anterior vira LPZ_LOG_prev.txt (depois de um kernel panic o crash fica nele). Os arquivos
    * antigos separados saem, para ninguem mandar um log velho. */
@@ -225,7 +225,7 @@ int main(void) {
   logf2("passo 2: procurando outro unlocker");
   /* o que a frame gen precisa do jogo FPS Unlocker agora vem no proprio LPZ (boot3). Se ele estiver rodando junto,
    * ele pode destravar o FPS (o padrao dele e fps=60) e brigar com as mesmas correcoes: avisa. */
-  if (unlocker_running()) { logf2("aviso: FPS Unlocker rodando junto (nao e preciso)"); notify("LPZ: the FPS Unlocker is not needed - remove it from autoload"); }
+  if (unlocker_running()) { logf2("aviso: FPS Unlocker rodando junto (nao e preciso)"); notify("LPZ：不需要 FPS Unlocker，请从自动加载中移除"); }
   logf2("passo 3: abrindo a pagina (porta 7979)");
   { int wo = web_open(); char l3[64]; snprintf(l3, sizeof l3, "passo 3: pagina rc=%d", wo); logf2(l3); }
   logf2("passo 4: buscando o IP");
@@ -314,7 +314,7 @@ int main(void) {
       snprintf(line, sizeof line, "ciclo %d: frame gen NAO iniciada: %s", ciclo, why); logf2(line);
     }
     if (hdr) {
-      if (!boot3_warned()) notify("LPZ: 60 FPS couldn't start. The game runs at 30 FPS - restart the game to try again");
+      if (!boot3_warned()) notify("LPZ：60 FPS 无法启动，游戏以 30 FPS 运行 - 请重启游戏重试");
     } else if (ok) {
       idle(8);                                     /* deixa a abertura assentar */
       if (find_game() == pid) {
@@ -323,13 +323,13 @@ int main(void) {
         snprintf(line, sizeof line, "ciclo %d: frame gen disparada rc=%d", ciclo, r); logf2(line);
       }
     } else {
-      if (find_game() == pid && !game_leaving(pid) && !boot3_warned()) notify("LPZ: 60 FPS couldn't start. The game runs at 30 FPS - restart the game to try again");
+      if (find_game() == pid && !game_leaving(pid) && !boot3_warned()) notify("LPZ：60 FPS 无法启动，游戏以 30 FPS 运行 - 请重启游戏重试");
     }
     /* 3. espera o jogo fechar */
     while (find_game() == pid) { if (g_web_want) idle(1); else { heartbeat(); usleep(100000); }
       if (lpz_power_ok() && !access("/data/lpz/repouso_parou", F_OK)) { remove("/data/lpz/repouso_parou");   /* (0070) */
         logf2("o PS5 acordou: a frame gen tinha se desligado antes do repouso");
-        notify("LPZ: 60 FPS turned off for rest mode. Restart the game to turn it back on"); } }   /* (0059) com a frame gen rodando (pagina com ela) nota o fechamento em 0,1 s (eram ate 2 s) */
+        notify("LPZ：因待机模式 60 FPS 已关闭。重启游戏可重新开启"); } }   /* (0059) com a frame gen rodando (pagina com ela) nota o fechamento em 0,1 s (eram ate 2 s) */
     last_pid = pid;
     snprintf(line, sizeof line, "ciclo %d: jogo fechou", ciclo); logf2(line);
     g_web_want = 1;   /* (0059) sem a espera de 2 s aqui: o boot3 tem que estar esperando antes de o jogo reabrir */

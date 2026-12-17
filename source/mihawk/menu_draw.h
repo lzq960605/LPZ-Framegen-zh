@@ -9,6 +9,21 @@
 #include "menu_font.h"
 #include "menu_brand.h"   /* LPZ symbol and XRS "X" masks */
 
+/* (zh) CJK 字体：每个字号一份图集，由 mkfont_zh.ps1 生成（Microsoft YaHei） */
+struct mf_zh_font { const struct mf_glyph *g; const uint16_t *cp; const unsigned char *d; int n; };
+#include "menu_font_zh.h"
+static const struct mf_zh_font *md_zh(const struct mf_font *f) {
+  if (f == &F_TITLE_S) return &ZH_TITLE_S;
+  if (f == &F_LABEL) return &ZH_LABEL;
+  if (f == &F_VALUE) return &ZH_VALUE;
+  if (f == &F_BIG) return &ZH_BIG;
+  if (f == &F_DESC) return &ZH_DESC;
+  if (f == &F_KEYS) return &ZH_KEYS;
+  if (f == &F_SMALL) return &ZH_SMALL;
+  if (f == &F_VER) return &ZH_VER;
+  return 0;
+}
+
 #define MD_MARGIN 60            /* transparent border around the panel (shadow) */
 #define MD_PW 1080              /* panel width */
 #define MD_OW (MD_PW + 2 * MD_MARGIN)
@@ -81,19 +96,41 @@ static int md_mask(const struct mb_mask *m, int x, int y, float r, float g, floa
   return m->w;
 }
 /* text */
+/* (zh) 解码一个 UTF-8 字符；返回占用字节数 */
+static int md_utf8(const char *s, uint32_t *cp) {
+  const unsigned char *p = (const unsigned char *)s;
+  if (p[0] < 0x80) { *cp = p[0]; return 1; }
+  if ((p[0] & 0xe0) == 0xc0 && p[1]) { *cp = ((uint32_t)(p[0] & 0x1f) << 6) | (p[1] & 0x3f); return 2; }
+  if ((p[0] & 0xf0) == 0xe0 && p[1] && p[2]) { *cp = ((uint32_t)(p[0] & 0x0f) << 12) | ((uint32_t)(p[1] & 0x3f) << 6) | (p[2] & 0x3f); return 3; }
+  if ((p[0] & 0xf8) == 0xf0 && p[1] && p[2] && p[3]) { *cp = ((uint32_t)(p[0] & 0x07) << 18) | ((uint32_t)(p[1] & 0x3f) << 12) | ((uint32_t)(p[2] & 0x3f) << 6) | (p[3] & 0x3f); return 4; }
+  *cp = 0xfffd; return 1;
+}
+/* (zh) 字形的取得：ASCII 用原表，CJK 用同字号的中文图集 */
+static const struct mf_glyph *md_glyph(const struct mf_font *f, uint32_t cp) {
+  if (cp >= MF_FIRST && cp <= MF_LAST) return &f->g[cp - MF_FIRST];
+  const struct mf_zh_font *z = md_zh(f);
+  if (!z) return 0;
+  int lo = 0, hi = z->n - 1;
+  while (lo <= hi) { int m = (lo + hi) / 2; if (z->cp[m] == cp) return &z->g[m]; if (z->cp[m] < cp) lo = m + 1; else hi = m - 1; }
+  return 0;
+}
 static int md_text_w(const struct mf_font *f, const char *s) {
-  int w = 0; for (; *s; s++) { int c = (unsigned char)*s; if (c >= MF_FIRST && c <= MF_LAST) w += f->g[c - MF_FIRST].adv; } return w;
+  int w = 0;
+  while (*s) { uint32_t cp; int n = md_utf8(s, &cp); const struct mf_glyph *g = md_glyph(f, cp); if (g) w += g->adv; s += n; }
+  return w;
 }
 /* align: 0 left, 1 right (x = right edge), 2 centre. y = baseline */
 static int md_text(const struct mf_font *f, int x, int y, const char *s, int align, float r, float g, float b, float a) {
+  const struct mf_zh_font *z = md_zh(f);
   int w = md_text_w(f, s);
   if (align == 1) x -= w; else if (align == 2) x -= w / 2;
-  for (; *s; s++) {
-    int c = (unsigned char)*s; if (c < MF_FIRST || c > MF_LAST) continue;
-    const struct mf_glyph *gl = &f->g[c - MF_FIRST];
+  while (*s) {
+    uint32_t cp; int n = md_utf8(s, &cp); s += n;
+    const struct mf_glyph *gl = md_glyph(f, cp); if (!gl) continue;
+    const unsigned char *cov = cp >= MF_FIRST && cp <= MF_LAST ? MF_DATA : z->d;
     for (int j = 0; j < gl->h; j++) for (int i = 0; i < gl->w; i++) {
-      uint8_t cov = MF_DATA[gl->off + j * gl->w + i];
-      if (cov) md_px(x + gl->bx + i, y + gl->by + j, r, g, b, a * cov / 255.0f);
+      uint8_t v = cov[gl->off + j * gl->w + i];
+      if (v) md_px(x + gl->bx + i, y + gl->by + j, r, g, b, a * v / 255.0f);
     }
     x += gl->adv;
   }
@@ -173,7 +210,7 @@ static int md_render(uint32_t *buf, int w, int h, const struct md_view *v) {
       /* symbol + "LPZ Framegen"; inner page: symbol + page name */
       int tx = x + md_mask(&MB_SYM, x, y + 92 - 60, C_ACC, 1) + 22;
       if (r->on && r->label) md_text(&F_TITLE_S, tx, y + 92, r->label, 0, C_WHITE, 1);
-      else { tx += md_text(&F_TITLE_B, tx, y + 92, "LPZ", 0, C_WHITE, 1) + 16; md_text(&F_TITLE_S, tx, y + 92, "Framegen", 0, C_WHITE, 1); }
+      else { tx += md_text(&F_TITLE_B, tx, y + 92, "LPZ", 0, C_WHITE, 1) + 16; md_text(&F_TITLE_S, tx, y + 92, "帧生成", 0, C_WHITE, 1); }
       if (r->value) {
         int vw = md_text_w(&F_VER, r->value) + 44;
         md_rrect_stroke(xr - vw, y + 40, xr, y + 90, 25, 2, C_DIM, 0.8f);
@@ -181,9 +218,9 @@ static int md_render(uint32_t *buf, int w, int h, const struct md_view *v) {
       }
       if (!r->on) {   /* "powered by XRS" under the title */
         int px = tx - md_text_w(&F_TITLE_B, "LPZ") - 16, by = y + 150;
-        px += md_text(&F_DESC, px, by, "powered by ", 0, C_DIM, 1);
+        px += md_text(&F_DESC, px, by, "由 ", 0, C_DIM, 1);
         px += md_mask(&MB_X_SM, px, by - 26, C_ACC, 1) + 2;
-        md_text(&F_VALUE, px, by, "RS", 0, C_WHITE, 1);
+        md_text(&F_VALUE, px, by, "RS 驱动", 0, C_WHITE, 1);
         if (r->label) md_text(&F_DESC, x, by + 52, r->label, 0, C_FAINT, 1);
       }
     } break;
@@ -229,8 +266,8 @@ static int md_render(uint32_t *buf, int w, int h, const struct md_view *v) {
       break;
     case MD_FOOTER: {
       int ky = (int)Y1 - (g_md_slim ? 96 : 120), kx = x;
-      md_key(kx, ky, 1); kx += 70; kx += md_text(&F_KEYS, kx, md_base(&F_KEYS, ky + 26), "Select", 0, C_DIM, 1) + 54;
-      md_key(kx, ky, 0); kx += 70; md_text(&F_KEYS, kx, md_base(&F_KEYS, ky + 26), r->label ? r->label : "Close", 0, C_DIM, 1);
+      md_key(kx, ky, 1); kx += 70; kx += md_text(&F_KEYS, kx, md_base(&F_KEYS, ky + 26), "选择", 0, C_DIM, 1) + 54;
+      md_key(kx, ky, 0); kx += 70; md_text(&F_KEYS, kx, md_base(&F_KEYS, ky + 26), r->label ? r->label : "关闭", 0, C_DIM, 1);
       if (r->value) md_text(&F_KEYS, xr, md_base(&F_KEYS, ky + 26), r->value, 1, C_FAINT, 1);
     } break;
     default: break;

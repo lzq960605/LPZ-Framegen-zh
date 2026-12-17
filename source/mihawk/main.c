@@ -213,7 +213,7 @@ static pid_t find_game(void);
 static int start_fail(pid_t pid, FILE *f) {
   int gone = game_gone(pid) || find_game() != pid;
   if (gone) fprintf(f, "o jogo estava fechando: sem aviso, espera abrir de novo\n");
-  fclose(f); if (!gone) notify("LPZ: 60 FPS couldn't start. Restart the game to try again");
+  fclose(f); if (!gone) notify("LPZ：60 FPS 无法启动，请重启游戏重试");
   return 1; }
 static pid_t find_game(void) {
   int mib[4] = {CTL_KERN, KERN_PROC, KERN_PROC_PROC, 0}; size_t sz = 0; pid_t found = -1;
@@ -1110,7 +1110,7 @@ static void leve2_note(pid_t pid, FILE *f, int t) {   /* log + EXT word 114 = ma
 static const char *lite_desc(int m) { return !m ? "desligado" : (m & 2) ? ((m & 4) ? "ligado + XRS nas mascaras, camera do jogo" : "ligado + XRS nas mascaras (personagem, carro, HUD, fantasma)") : ((m & 4) ? "ligado (puro), camera do jogo" : "ligado (puro)"); }
 static void lite_refuse_note(FILE *f, int t) {   /* lite 1 asked while the combo runs: say it once per request */
   static int told; int want = tune_num("lite", 0.0f) >= 0.5f, refused = want && g_lp == &EXL;
-  if (refused && !told) { fprintf(f, "t=%d XRS Lite: recusado (Lossless/combo ligado; o Lite so roda no XRS puro)\n", t); notify("LPZ: XRS Lite needs Optical flow = XRS (Lossless is on)"); }
+  if (refused && !told) { fprintf(f, "t=%d XRS Lite: recusado (Lossless/combo ligado; o Lite so roda no XRS puro)\n", t); notify("LPZ：XRS Lite 需要光流 = XRS（当前开着 Lossless）"); }
   told = refused; }
 /* (TEST81-LITE) the extra code block must not touch the new counter/Guard (same free space after the font) nor the mid lists */
 static int xc_ok(FILE *f) {
@@ -1127,7 +1127,7 @@ static int lsfg_upload(pid_t pid, FILE *f, struct mh_state *s) {
       (fx_combo(fluxo_open()) || tune_num("combo", 0) >= 0.5f)) {   /* (RC11) Lossless = the combo again, built at open */   /* (RC9) 9 = Lossless (10 = FSR, not the combo), from config.txt; (80) combo saved: the first upload builds EXL directly (no EX -> EXL switch 3 s later) */
     g_combo_want = 1; g_combo_boot = 1; fprintf(f, "combo: pedido na abertura (fluxo do tune = Lossless): monta direto o XRS + Lossless\n"); }
   { static int told; if (!told && g_combo_crash && (fx_combo(fluxo_open()) || tune_num("combo", 0) >= 0.5f)) { told = 1;   /* (80) say it once */
-      fprintf(f, "combo: Lossless pedido mas bloqueado (queda na sessao anterior): fica o XRS\n"); notify("LPZ: Lossless optical flow blocked - the last session crashed. Restart the game to try again"); } }
+      fprintf(f, "combo: Lossless pedido mas bloqueado (queda na sessao anterior): fica o XRS\n"); notify("LPZ：Lossless 光流被阻止 - 上次会话崩溃。请重启游戏重试"); } }
   if (s->pipe_kind == 10 && g_combo_want && !g_combo_block) {   /* XRS combo: Optical flow = Lossless (combo.h) */
     if (cb_other() && g_lp != &EXL) g_combo_built = 0;   /* (RC12) other generator / Guard asked: build again */
     if (!g_combo_built) { cb_build(); fprintf(f, "combo: montagem (%s): %s\n", cb_var_name(g_cb_var), g_combo_why); if (g_combo_ok) fprintf(f, "combo: memoria: %s\n", g_combo_map); }
@@ -1283,7 +1283,7 @@ static int pipe_upload(pid_t pid, FILE *f, struct mh_state *s) {
   g_vg_hold = 0;
   if (!lp_out_ok(s->pipe_kind)) {   /* smaller swapchain: only MihawkGen + Guard has a pipe for it */
     fprintf(f, "modo %u sem pipe para a saida %ux%u: recusado\n", s->pipe_kind, g_out_w, g_out_h);
-    notify("LPZ: this mode needs 4K output - XRS: set Output resolution to 4K"); return 0;
+    notify("LPZ：此模式需要 4K 输出 - 请在 XRS 中把输出分辨率设为 4K"); return 0;
   }
   if (s->pipe_kind >= 1 && s->pipe_kind <= LP_NPIPES) return lsfg_upload(pid, f, s);
 #ifdef LPZ_XRS_ONLY   /* no MihawkGen network: kind 0 does not exist in this build */
@@ -2560,12 +2560,12 @@ static void ui_roots_tick(pid_t pid, FILE *f, int t) {
 static int g_cap_n;
 static int cap_once(pid_t pid, FILE *f, struct mh_state *s, const char *pre, int quiet) {
   if (s->pipe_kind < 1 || s->pipe_kind > LP_NPIPES || !LP_PIPES[s->pipe_kind - 1]->cap_img[0]) {
-    fprintf(f, "captura: so nos modos com captura\n"); notify("LPZ: capture needs a Guard mode"); return 0;
+    fprintf(f, "captura: so nos modos com captura\n"); notify("LPZ：画面采集需要 Guard 模式"); return 0;
   }
   const struct lp_pipe *lp = LP_PIPES[s->pipe_kind - 1];
-  if (g_lite_on && g_lp == &EXB) { fprintf(f, "captura: recusada com o XRS Lite ligado (as imagens da captura guardam o Lite)\n"); if (!quiet) notify("LPZ: capture is off while XRS Lite is on"); return 0; }   /* (TEST81-LITE) */
+  if (g_lite_on && g_lp == &EXB) { fprintf(f, "captura: recusada com o XRS Lite ligado (as imagens da captura guardam o Lite)\n"); if (!quiet) notify("LPZ：XRS Lite 开启时无法采集"); return 0; }   /* (TEST81-LITE) */
   if (!g_ext_addr[0] && !g_ext_addr[1]) {
-    notify("LPZ: looking for game motion vectors...");
+    notify("LPZ：正在查找游戏运动矢量...");
     if (ext_scan(pid, f)) lsfg_rebuild(pid, f, s);
   }
   uint32_t before = s->cap_done, one = 1, now = before;
@@ -2615,9 +2615,9 @@ static int cap_once(pid_t pid, FILE *f, struct mh_state *s, const char *pre, int
 static int g_bc_n;
 static void bench_capture(pid_t pid, FILE *f, struct mh_state *s, int K) {
   if (K < 1 || K > 3) K = 3;
-  if (g_lite_on && g_lp == &EXB) { fprintf(f, "bancada: recusada com o XRS Lite ligado (as areas da bancada guardam o Lite)\n"); notify("LPZ: bench capture is off while XRS Lite is on"); return; }   /* (TEST81-LITE) */
+  if (g_lite_on && g_lp == &EXB) { fprintf(f, "bancada: recusada com o XRS Lite ligado (as areas da bancada guardam o Lite)\n"); notify("LPZ：XRS Lite 开启时无法基准采集"); return; }   /* (TEST81-LITE) */
   if (s->stage != 5 || g_lp != &EXB || !g_bc_ok) { fprintf(f, "bancada: recusada (%s)\n", g_lp == &EXL ? "so com o combo desligado" : !g_bc_ok ? g_bc_why : "XRS nao esta gerando");
-    notify("LPZ: bench capture needs XRS running with the combo off"); return; }
+    notify("LPZ：基准采集需要 XRS 运行且组合关闭"); return; }
   int ei = -1; for (uint32_t i = 0; i < g_lp->nimages; i++) if (g_lp->images[i].w == 64 && g_lp->images[i].h == 1 && g_lp->images[i].fmt == 22) ei = (int)i; if (g_lp == &EXL && g_cb_var >= 2) ei = hud_ext_img();   /* (RC14) sync: EX's EXT (6), never the Guard's own (31) */
   if (ei < 0) return;
   uint64_t ea = lp_img_addr(ei);
@@ -2627,7 +2627,7 @@ static void bench_capture(pid_t pid, FILE *f, struct mh_state *s, int K) {
   kernel_proc_copyin(pid, &kk, ea + 108 * 4, 4); kernel_proc_copyin(pid, &c, ea + 111 * 4, 4); kernel_proc_copyin(pid, &on, ea + 107 * 4, 4);
   for (int i = 0; i < 300 && done < kk; i++) { usleep(10000); kernel_proc_copyout(pid, ea + 109 * 4, &done, 4); }
   kernel_proc_copyin(pid, &ic, ea + 107 * 4, 4);
-  if (done < kk) { fprintf(f, "bancada: so %u de %d ciclos em 3 s (o XRS gerou?)\n", done, K); if (!done) { notify("LPZ: bench capture failed"); return; } }
+  if (done < kk) { fprintf(f, "bancada: so %u de %d ciclos em 3 s (o XRS gerou?)\n", done, K); if (!done) { notify("LPZ：基准采集失败"); return; } }
   int N = ++g_bc_n; char path[96]; snprintf(path, sizeof path, "/data/lpz/bc%d.txt", N); FILE *tx = fopen(path, "w");
   uint8_t *b = malloc(1 << 20); if (!b) { if (tx) fclose(tx); return; }
   static const char *nm[7] = {"cor_n", "cor_n1", "gerado", "hud", "vetores", "prof", "ext"};
@@ -2649,13 +2649,13 @@ static void bench_capture(pid_t pid, FILE *f, struct mh_state *s, int K) {
                            sl, w, h, H[3], H[4], nw, nh, H[7], H[8], H[11] & 0xffffu, H[11] >> 16, H[12] & 0xffffu, H[12] >> 16);
     fputs(ln, f); if (tx) fputs(ln, tx); }
   free(b); if (tx) fclose(tx);
-  notify("LPZ: bench frames captured");
+  notify("LPZ：基准帧已采集");
 }
 #include "taa_hook.h"   /* (TEST93-TAA) medicao do upscaler do jogo: gancho de passagem + captura propria (chave taa_cap, padrao 0) */
 static void capture(pid_t pid, FILE *f, struct mh_state *s) {
-  if (g_lp == &EXL && g_cb_var < 2 && s->stage == 5) { if (cb_capture(pid, f)) notify("LPZ: frames captured"); return; }   /* (TEST79) combo: its own capture */
+  if (g_lp == &EXL && g_cb_var < 2 && s->stage == 5) { if (cb_capture(pid, f)) notify("LPZ：帧已采集"); return; }   /* (TEST79) combo: its own capture */
   char pre[64]; snprintf(pre, sizeof pre, "/data/lpz/cap%d_", ++g_cap_n);
-  if (cap_once(pid, f, s, pre, 0)) notify("LPZ: frames captured");
+  if (cap_once(pid, f, s, pre, 0)) notify("LPZ：帧已采集");
 }
 #ifdef LPZ_LATENCY_TEST
 /* Live tuning. /data/lpz/tune.txt: "key value" lines -> EXTB float words plus the marker 0x4C505A31 at
@@ -2933,7 +2933,7 @@ static void tune_tick(pid_t pid, FILE *f, struct mh_state *s, int t) {
 /* Recording (diagnostic): 60 captures, one per second, to /data/lpz/rec/NN_*.rgba */
 static void record(pid_t pid, FILE *f, struct mh_state *s) {
   mkdir("/data/lpz/rec", 0777);
-  notify("LPZ: recording 60 s");
+  notify("LPZ：正在录制 60 秒");
   fprintf(f, "gravacao: comeco\n");
   struct timespec t0, tn; clock_gettime(CLOCK_MONOTONIC, &t0);
   int ok = 0;
@@ -2943,7 +2943,7 @@ static void record(pid_t pid, FILE *f, struct mh_state *s) {
     for (;;) { clock_gettime(CLOCK_MONOTONIC, &tn); if ((tn.tv_sec - t0.tv_sec) * 1000 + (tn.tv_nsec - t0.tv_nsec) / 1000000 >= (i + 1) * 1000) break; usleep(20000); }
   }
   fprintf(f, "gravacao: %d de 60 capturas\n", ok);
-  notify("LPZ: recording finished");
+  notify("LPZ：录制完成");
 }
 /* GPU time of our list (GPU clock written at the start, before the build and at the end). */
 static uint64_t g_ts_last0, g_ts_n, g_ts_sum, g_ts_max, g_ts_cmp_sum, g_ts_per_sum, g_ts_per_n;
@@ -3432,7 +3432,7 @@ static void enforce_needs(pid_t pid, FILE *f, uint64_t calls) {
   if (!fix_mb[0] && !fix_mb[1] && !fix_res) return;
   g_diag.enforced++;
   fprintf(f, "outro payload mudou o que a frame gen precisa (motion blur %d %d, resolucao %d): restaurado\n", fix_mb[0], fix_mb[1], fix_res);
-  if (!g_enf_warned) { g_enf_warned = 1; notify("LPZ: another mod changed the resolution or motion blur. LPZ set them back"); }
+  if (!g_enf_warned) { g_enf_warned = 1; notify("LPZ：其他模组改了分辨率或动态模糊，LPZ 已改回"); }
 }
 /* Mode switch with the game running: the routine in the game tears down (frees the memory), then allocates the size of the other mode. */
 static int pipe_switch(pid_t pid, FILE *f, struct mh_state *s, uint32_t kind) {
@@ -3489,7 +3489,7 @@ int main(void) {
   /* Another LPZ already installed the hook in this game (a second launcher still alive): exit before opening
    * the log or touching the crash marker and the settings (idea from thegl0w). */
   { pid_t gp = find_game(); uint8_t hk[5];
-    if (gp > 0 && !kernel_proc_copyout(gp, HOOK, hk, 5) && memcmp(hk, ORIG, 5)) { notify("LPZ is already running. To load another version, restart the PS5"); return 1; } }
+    if (gp > 0 && !kernel_proc_copyout(gp, HOOK, hk, 5) && memcmp(hk, ORIG, 5)) { notify("LPZ 已在运行。要加载其他版本请重启 PS5"); return 1; } }
   /* The end of the previous session's log tells whether it ended normally. */
   int prev_end = -1;   /* -1 no previous log, 0 ended midway, 1 ended normally */
   /* One log: the launcher already opened LPZ_LOG.txt for this run (and kept the previous one as LPZ_LOG_prev.txt); just append.
@@ -3548,16 +3548,16 @@ int main(void) {
     if (bad != 9 && g_set.modo != 7) {
 #endif
       g_set.modo = 7; g_set.fluxo = 0; g_modo_saved = g_set.modo; g_fluxo_saved = 0; settings_save();
-      notify("LPZ: Lossless stopped early last time - switched back to MihawkGen");
+      notify("LPZ：上次 Lossless 提前停止 - 已切回 MihawkGen");
     }
   }
   fprintf(f, "pacote do Lossless (/data/lpz/lossless.pack): %s\n", g_pack_msg);
   fprintf(f, "combo (XRS + Lossless): %s%s\n", g_combo_block ? "BLOQUEADO (a ultima sessao com o combo caiu antes de 15 s); " : "", g_has_lsfg ? g_combo_why : "sem pacote");
   if (g_combo_ok) fprintf(f, "combo: memoria: %s\n", g_combo_map);
   pid_t pid = find_game(); fprintf(f, "lpz framegen mihawk modo=%d pid=%d passes=%d kernels=%d total=%#llx\n", MODE, pid, MP_NPASSES, MP_NKERNELS, MP_OFF_TOTAL);
-  if (pid < 0) { fclose(f); notify("LPZ: open the game first"); return 1; }
+  if (pid < 0) { fclose(f); notify("LPZ：请先打开游戏"); return 1; }
   uint8_t cur[5]; kernel_proc_copyout(pid, HOOK, cur, 5);
-  if (memcmp(cur, ORIG, 5)) { fprintf(f, "gancho ocupado\n"); fclose(f); notify("LPZ: hook already in use"); return 1; }
+  if (memcmp(cur, ORIG, 5)) { fprintf(f, "gancho ocupado\n"); fclose(f); notify("LPZ：钩子已被占用"); return 1; }
   /* Output size = the game's swapchain: CSettingsManager::ApplySettings copies it to these globals before
    * video starts. With boot3's 1440p/1080p output the pipes of that size are used (1440p support by thegl0w). */
   { uint32_t ow = 0, oh = 0;
@@ -3598,7 +3598,7 @@ int main(void) {
       if (g_native) fprintf(f, "escala da cena (%dp nativo): %d%% = %ux%u\n", r, np, ow * np / 100, oh * np / 100);
     } }
   /* This notice goes out ~10 s after start, during the loading screens. */
-  notify("LPZ: loading 60 FPS... it turns on when the game finishes loading");
+  notify("LPZ：正在加载 60 FPS…游戏加载完成后自动开启");
   struct mh_state s; memset(&s, 0, sizeof s);
   s.fn_dmsize  = sym(pid, "libkernel.sprx", "sceKernelGetDirectMemorySize");
   s.fn_alloc   = sym(pid, "libkernel.sprx", "sceKernelAllocateDirectMemory");
@@ -3643,9 +3643,9 @@ int main(void) {
   /* Clear notices: state 0 = boot3 missed the game start; state >3 = another tool wrote to this memory. */
   if (gst[0] != 2 || !g_gen) {
     fprintf(f, "3o buffer ausente: estado=%#x\n", gst[0]); fclose(f);
-    if (gst[0] == 0) notify("LPZ: 60 FPS off - LPZ must be loaded before the game. Close the game and open it again");
-    else if (gst[0] > 3) notify("LPZ: 60 FPS off - another mod uses the memory LPZ needs. The game runs at 30 FPS");
-    else notify("LPZ: 60 FPS couldn't start. Close the game and open it again");
+    if (gst[0] == 0) notify("LPZ：60 FPS 未开启 - 必须在游戏启动前加载 LPZ。请关闭游戏重新打开");
+    else if (gst[0] > 3) notify("LPZ：60 FPS 未开启 - 其他模组占用了 LPZ 需要的内存。游戏以 30 FPS 运行");
+    else notify("LPZ：60 FPS 无法启动。请关闭游戏重新打开");
     return 1; }
   /* Time floor per game frame in rdtsc (the game runs at 30 FPS = 33 ms). */
   if (!g_tsc_mhz) { uint64_t a0 = rd_tsc(); usleep(200000); g_tsc_mhz = (rd_tsc() - a0) / 200000.0; }
@@ -3664,16 +3664,16 @@ int main(void) {
   s.ex_order = ex_mode(s.pipe_kind); g_ex4 = s.ex_order == 2;
   fprintf(f, "extrapolacao: %s\n", s.ex_order == 2 ? "real primeiro, previsto alternando 3o/4o buffer (sem esperar a tela)" : s.ex_order ? "real primeiro, 1 buffer (espera a tela)" : "desligada");
   if (!s.fn_dmsize || !s.fn_alloc || !s.fn_map || !s.fn_munmap || !s.fn_release || !s.fn_submit || !s.fn_setflip || !s.fn_mmap || !s.fn_wait || !g_game[0] || !g_game[1]) {
-    fclose(f); notify("LPZ: 60 FPS couldn't start. Restart the game to try again"); return 1;
+    fclose(f); notify("LPZ：60 FPS 无法启动，请重启游戏重试"); return 1;
   }
   { const char *vc = vi_hard_conflict();   /* VI-Patch has priority */
     if (vc) { fprintf(f, "VI-Patch \"%s\" ligado: usa a mesma memoria do LPZ; nada injetado\n", vc); fclose(f);
-      { char m[160]; snprintf(m, sizeof m, "LPZ: 60 FPS off - turn off the VI-Patch option \"%s\" to use LPZ", vc); notify(m); } return 1; }
+      { char m[160]; snprintf(m, sizeof m, "LPZ：60 FPS 未开启 - 请关闭 VI-Patch 选项 \"%s\" 后再用 LPZ", vc); notify(m); } return 1; }
     static uint8_t st0[0xF00]; int stbusy = 0;   /* the state page must be zeroed or ours */
     if (kernel_proc_copyout(pid, MH_STATE_ADDR, st0, sizeof st0)) { fprintf(f, "estado ilegivel\n"); fclose(f); return 1; }
     if (*(uint64_t *)st0 != MH_MAGIC) for (size_t i = 0; i < sizeof st0; i++) stbusy |= st0[i];
     if (stbusy) { fprintf(f, "area do estado (%#llx) em uso por outro patch\n", (unsigned long long)MH_STATE_ADDR); fclose(f);
-      notify("LPZ: 60 FPS off - another mod uses the memory LPZ needs. The game runs at 30 FPS"); return 1; } }
+      notify("LPZ：60 FPS 未开启 - 其他模组占用了 LPZ 需要的内存。游戏以 30 FPS 运行"); return 1; } }
   if (s.pipe_kind == 8u && g_disp0_ok && g_disp0.fmt == 24) { int h0 = g_hdr_now; g_hdr_now = 1; lsv_set(f, 8u); g_hdr_now = h0; if (g_lsv_area) s.size = LSV_TOTAL; }   /* (RC21e) the session opens in Lossless, in HDR */
   /* build everything before touching the game */
   if (kernel_proc_copyin(pid, &s, MH_STATE_ADDR, sizeof s)) { fprintf(f, "falha estado\n"); fclose(f); return 1; }
@@ -3746,14 +3746,14 @@ int main(void) {
   guard_set(s.pipe_kind);
   rapido_tick(f, 0);   /* (79) before the first upload: short search + LEVE list at boot */
 #ifdef LPZ_XRS_ONLY   /* XRS-only build, SDR only: in HDR frame generation stays off */
-  if (g_hdr_now) { fprintf(f, "XRS so em SDR: jogo em HDR, frame gen desligada\n"); remove("/data/lpz/modo_em_teste"); notify("LPZ Framegen: XRS needs SDR - turn off HDR for 60 FPS"); }
+  if (g_hdr_now) { fprintf(f, "XRS so em SDR: jogo em HDR, frame gen desligada\n"); remove("/data/lpz/modo_em_teste"); notify("LPZ 帧生成：XRS 需要 SDR - 请关闭 HDR 才能 60 FPS"); }
   int ok = s.stage == 3 && g_stg && !g_hdr_now ? pipe_upload(pid, f, &s) : 0;
 #else
   int ok = s.stage == 3 && g_stg ? pipe_upload(pid, f, &s) : 0;
 #endif
   if (!ok && g_combo_boot && s.stage == 3 && g_stg) {   /* (80) the combo opened directly and failed: XRS alone, combo blocked until restart */
     g_combo_block = 1; g_combo_boot = 0; remove(CB_GUARD); cb_menu_sync(); fprintf(f, "combo: abertura direta falhou, tentando o XRS sozinho (combo bloqueado ate reiniciar)\n");
-    notify("LPZ: Lossless optical flow didn't work - back to XRS"); ok = pipe_upload(pid, f, &s); }
+    notify("LPZ：Lossless 光流不可用 - 已切回 XRS"); ok = pipe_upload(pid, f, &s); }
   if (ok && MODE == 1) {
     uint32_t mark = 0;
     uint32_t prog = 0, lastprog = 0;
@@ -3790,7 +3790,7 @@ int main(void) {
     g_web_pid = pid; web_open();
     /* "60 FPS ON" is shown when the loading veil lifts (veil_tick) */
 #else
-    notify("LPZ: MihawkGen ON for 30 s");
+    notify("LPZ：MihawkGen 开启 30 秒");
 #endif
     uint64_t lc = 0, lg = 0;
 #ifdef AUTO
@@ -3802,7 +3802,7 @@ int main(void) {
       if (!trip_told && g_gone_pid != pid && !g_game_paused) {
         uint32_t tr = 0; kernel_proc_copyout(pid, MH_STATE_ADDR + __builtin_offsetof(struct mh_state, disp_trip), &tr, 4);
         if (tr) { trip_told = 1; fprintf(f, "t=%d a tela do jogo mudou (buffers/HDR-SDR/reset): frame gen parada ate o jogo reabrir\n", t); fflush(f);
-          notify("LPZ: 60 FPS paused (display mode changed). Restart the game to turn it back on"); } }
+          notify("LPZ：60 FPS 已暂停（显示模式变化）。重启游戏可重新开启"); } }
       /* With the game suspended (rest mode) the injector stays quiet: port 7979 closed, no disk writes,
        * checking the game's state once a second instead of 100 times. */
       if (g_game_paused && g_gone_pid != pid) {
@@ -3875,7 +3875,7 @@ int main(void) {
             if (t_base < 0 || t - t_base >= 60) { base_fast = last_fast; t_base = t; }
             if (!told && s.fast_n / 2 - base_fast / 2 >= 5000) { told = 1;
               fprintf(f, "  o jogo quer passar de 30 FPS (patch de 60 FPS ligado?)%s\n", vi_on("60 FPS") ? ": VI-Patch com 60 FPS ligado" : "");
-              notify(vi_on("60 FPS") ? "LPZ: turn off VI-Patch's 60 FPS option - LPZ already makes it 60 FPS"
+              notify(vi_on("60 FPS") ? "LPZ：请关闭 VI-Patch 的 60 FPS 选项 - LPZ 已提供 60 FPS"
                                      : "LPZ: a 60 FPS game patch is on. Turn it off - LPZ already makes it 60 FPS"); } }
           last_fast = s.fast_n; } }
       { static int32_t last_fix; if (s.rate_fix != last_fix) { fprintf(f, "t=%d o jogo voltou para 30 Hz: 60 Hz de novo (%d vezes)\n", t, s.rate_fix); last_fix = s.rate_fix; } }
@@ -3920,7 +3920,7 @@ int main(void) {
         fprintf(f, "modo %u sem pipe para a saida %ux%u: fica o modo %u\n", want_kind(), g_out_w, g_out_h, s.pipe_kind);
         g_set.modo = s.pipe_kind <= 9 ? K2M0[s.pipe_kind] : 7;
         snprintf(g_msg, sizeof g_msg, "  Not at %dp: %s", g_out_res, MODO_NAME[g_set.modo]); ui_push(pid);
-        notify(g_set.modo == 6 ? "LPZ: Lossless at this resolution needs a new lossless.pack (LPZ Lossless Builder)" : "LPZ: this mode needs 4K output - set Output resolution to 4K (restart)");
+        notify(g_set.modo == 6 ? "LPZ：此分辨率下的 Lossless 需要新的 lossless.pack（LPZ Lossless Builder）" : "LPZ：此模式需要 4K 输出 - 请把输出分辨率设为 4K（需重启）");
       }
       if ((s.stage == 5 || (g_sw_dead && s.stage == 3)) && (want_kind() != s.pipe_kind || g_sw_retry) && !g_menu_open) {   /* only after the menu closes. (RC16) also after a failed switch */
         int drv = drv_lossless() || (s.pipe_kind == 8u && g_set.modo == 8 && g_drv_in);   /* (RC16) "motor 13" from Lossless + Guard was taken for the driving switch */
@@ -3934,9 +3934,9 @@ int main(void) {
         if (!r && want_kind() == 10 && g_combo_want && !g_combo_block) {   /* (RC16) the combo / sync pipe failed: plain XRS, which always works, before anything else */
           g_combo_block = 1; g_eng_mgs = g_eng_lss = 0;
           fprintf(f, "t=%d motor: a troca para %s falhou: volta para o XRS (Lossless/MihawkGen no XRS bloqueado ate um novo pedido)\n", t, cb_var_name(g_cb_var_want));
-          r = pipe_switch(pid, f, &s, 10); if (r) { g_drv_in = 0; notify("LPZ: that engine did not start - back to XRS"); } }
+          r = pipe_switch(pid, f, &s, 10); if (r) { g_drv_in = 0; notify("LPZ：该引擎未启动 - 已切回 XRS"); } }
         if (!r && drv) { g_drv_block = 1; fprintf(f, "t=%d motor: troca falhou, Lossless ao dirigir bloqueado nesta sessao\n", t); if (want_kind() != s.pipe_kind) r = pipe_switch(pid, f, &s, want_kind()); }
-        if (!r && !drv) { char nm[96]; snprintf(nm, sizeof nm, "LPZ: %s didn't work - back to the previous mode", MODO_NAME[g_set.modo]); notify(nm); }
+        if (!r && !drv) { char nm[96]; snprintf(nm, sizeof nm, "LPZ：%s 不可用 - 已切回上一个模式", MODO_NAME[g_set.modo]); notify(nm); }
         snprintf(g_msg, sizeof g_msg, r ? "  Ready: %s" : "  Switch failed: reverting", MODO_NAME[g_set.modo]);
         if (!r && !drv) { static const int K2M[] = {0, 1, 1, 1, 2, 4, 3, 5, 6, 7}; g_set.modo = old_kind <= 9 ? K2M[old_kind] : old_kind == 10 ? 8 : old_kind == 11 ? 9 : old_kind == 12 ? 10 : old_kind == 13 ? 13 : old_kind == 14 ? 12 : 1; if (old_kind >= 1 && old_kind <= 3) g_set.fluxo = (int)old_kind - 1; pipe_switch(pid, f, &s, old_kind); }
         RD(); g_sw_dead = s.stage != 5;   /* (RC16) nothing runs: the next "motor N" / menu choice switches from here */
@@ -3979,7 +3979,7 @@ int main(void) {
         int r = pipe_switch(pid, f, &s, 10);
         if (!r || (on && !g_combo_act)) { if (on) g_combo_block = 1; fprintf(f, "t=%d combo: a troca falhou, fica o XRS (combo bloqueado ate reiniciar)\n", t);
           if (on) g_eng_mgs = g_eng_lss = 0;   /* (RC16) the menu shows the engine that runs */
-          if (!r) pipe_switch(pid, f, &s, 10); notify("LPZ: Lossless optical flow didn't work - back to XRS"); remove(CB_GUARD); }
+          if (!r) pipe_switch(pid, f, &s, 10); notify("LPZ：Lossless 光流不可用 - 已切回 XRS"); remove(CB_GUARD); }
         cb_menu_sync(); ui_push(pid); RD(); g_sw_dead = s.stage != 5; t_switch = t; gen_switch = s.gen_frames;
       }
       if (s.stage == 5 && s.pipe_kind == 8u && g_lp == &LG50 && !g_menu_open && !g_big && t - t_switch >= 5 && lsv_want(8u) != g_lsv_area) {   /* (RC21e) ls_hdr_vet changed */
@@ -4146,8 +4146,8 @@ int main(void) {
             if (!hz_logged || (hz > 100) != (hz_logged > 100)) { fprintf(f, "t=%d tela: %.0f Hz\n", t, hz); hz_logged = (int)hz; }
             if (hz_hi >= 2 && !hz120_warned) { hz120_warned = 1;
               /* VI-Patch may force the display to 120 Hz: the notice says what to change. */
-              if (vi_on("120 Hz")) { fprintf(f, "  (VI-Patch com 120 Hz ligado)\n"); notify("LPZ: VI-Patch's 120 Hz option is on. Turn it off in VI-Patch for smooth 60 FPS"); }
-              else notify("LPZ: your PS5 outputs 120 Hz. Set video output to 60 Hz for smooth 60 FPS"); }
+              if (vi_on("120 Hz")) { fprintf(f, "  (VI-Patch com 120 Hz ligado)\n"); notify("LPZ：VI-Patch 的 120 Hz 选项已开启。请在 VI-Patch 中关闭以获得流畅的 60 FPS"); }
+              else notify("LPZ：PS5 输出 120 Hz。请把视频输出设为 60 Hz 以获得流畅的 60 FPS"); }
           }
           vb0 = s.vbl_count; vt0 = t; vms0 = vms;
         } }
@@ -4187,9 +4187,9 @@ int main(void) {
 #ifdef AUTO
   if (g_rest_stop) { FILE *rp = fopen("/data/lpz/repouso_parou", "w"); if (rp) fclose(rp); return 0; }   /* the launcher is told on wake */
   usleep(1500000);
-  if (!game_gone(pid) && find_game() == pid) { char m[200]; snprintf(m, sizeof m, "LPZ: 60 FPS stopped%s. The game keeps running at 30 FPS", g_why); notify(m); }
+  if (!game_gone(pid) && find_game() == pid) { char m[200]; snprintf(m, sizeof m, "LPZ：60 FPS 已停止%s。游戏继续以 30 FPS 运行", g_why); notify(m); }
 #else
-  notify(MODE == 1 ? "LPZ: MihawkGen snapshot ready" : "LPZ: MihawkGen OFF");
+  notify(MODE == 1 ? "LPZ：MihawkGen 快照已就绪" : "LPZ：MihawkGen 已关闭");
 #endif
   return 0;
 }

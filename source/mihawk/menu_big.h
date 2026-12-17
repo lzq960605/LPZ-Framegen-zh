@@ -21,20 +21,20 @@ struct brow { char kind; const char *label; uint8_t id; };
 /* (RC17) tabs as approved (preview C2): Frame gen (Engine / Resolution / Output), Advanced (every image option, by category),
  * Patches, Interface, Share. Latency reduction is the XRS Sync row on XRS now; Scene cut fix, Light mode, Sky & world fix and
  * Backlight fix are out of the menu (their keys keep the build defaults). */
-static const struct brow BG_GRAF[] = {BS("ENGINE"), {V13_ENGINE, "Frame gen", B_ENG}, BR("XRS Sync", B_SYNC), BR("Preset", B_PRESET),
-  BS("RESOLUTION"), BR("Render resolution", B_RES), BR("Dynamic resolution", B_DYN), BR("Sharpness", B_SHARP),   /* (RC21c) Adaptive load out of the menu */
-  BS("OUTPUT"), BR("Output resolution", B_OUT), BR("HDR", B_HDR)};
-static const struct brow BG_ADVN[] = {BS("MOTION"), BR("Frame pacing", B_PACE), BR("Motion smoothing", B_SMOOTH), BR("XRS Smoothing", B_MBLUR), BR("XRS Smoothing strength", B_T_B2),
-  BS("EDGES & IMAGE"), BR("Soft edges", B_SOFT), BR("Screen-edge blur", B_T_BORDA), BR("Blend unsure areas", B_T_MIX),
-  BS("LIGHT & SHADOWS"), BR("Static-light fix", B_LONGE), BR("Shadow layer", B_CAMADA), BR("Car shadows", B_T_SOMBRA2),
-  BS("PLAYER & HUD"), BR("Player protection", B_T_PROTA), BR("Maps & menus at 60", B_MAP60), BR("World icons at 60", B_T_ICON), BR("Cutscenes at 60", B_T_LIXO)};
-static const struct brow BG_ADV[] = {BS("IN-GAME"), BR("Field of view", B_FOV), BR("Vignette", B_VIG), BR("Weather fix", B_WEATHER)};   /* "Patches" tab */
+static const struct brow BG_GRAF[] = {BS("引擎"), {V13_ENGINE, "帧生成", B_ENG}, BR("XRS Sync", B_SYNC), BR("预设", B_PRESET),
+  BS("分辨率"), BR("渲染分辨率", B_RES), BR("动态分辨率", B_DYN), BR("锐度", B_SHARP),   /* (RC21c) Adaptive load out of the menu */
+  BS("输出"), BR("输出分辨率", B_OUT), BR("HDR", B_HDR)};
+static const struct brow BG_ADVN[] = {BS("运动"), BR("帧节奏", B_PACE), BR("运动平滑", B_SMOOTH), BR("XRS 平滑", B_MBLUR), BR("XRS 平滑强度", B_T_B2),
+  BS("边缘与画面"), BR("柔和边缘", B_SOFT), BR("屏幕边缘模糊", B_T_BORDA), BR("融合不确定区域", B_T_MIX),
+  BS("光照与阴影"), BR("静态光照修复", B_LONGE), BR("阴影层", B_CAMADA), BR("车辆阴影", B_T_SOMBRA2),
+  BS("角色与 HUD"), BR("角色保护", B_T_PROTA), BR("地图与菜单 60", B_MAP60), BR("世界图标 60", B_T_ICON), BR("过场动画 60", B_T_LIXO)};
+static const struct brow BG_ADV[] = {BS("游戏内"), BR("视野 (FOV)", B_FOV), BR("暗角", B_VIG), BR("天气修复", B_WEATHER)};   /* "Patches" tab */
 /* (RC21c) "Game load" tab (preview rc21b approved): game-start patches that lighten the game (boot3, shared/gfx_extra.h) */
-static const struct brow BG_LOAD[] = {BS("RAY TRACING \xC2\xB7 APPLIES AFTER A GAME RESTART"), BR("Lighter ray tracing", B_BVH), BR("Lighter reflections", B_REFL), BR("Lighter RT shadows", B_RTSH),
-  BS("GRAPHICS"), BR("Lighter graphics", B_GFX), BR("Draw distance", B_LOD)};
-static const struct brow BG_INTF[] = {BS("PERFORMANCE OVERLAY"), BR("Overlay", B_FPS), BR("Position", B_OVPOS), BR("XRS loading screen", B_LOADS), BS("MENU"),
-  BR("Pause game", B_PAUSE), BR("Menu shortcut", B_SHORT), BR("Short menu", B_SHORTM)};
-static const struct brow BG_SUP[] = {BS("SETTINGS CODE"), BR("Your code", B_SHARE), BR("Use a code", B_USE), BS("ABOUT"), BR("Your ID", B_ID), BR("Version", B_VER)};
+static const struct brow BG_LOAD[] = {BS("光线追踪 · 需重启游戏后生效"), BR("精简光线追踪", B_BVH), BR("精简反射", B_REFL), BR("精简 RT 阴影", B_RTSH),
+  BS("画面"), BR("精简画面", B_GFX), BR("绘制距离", B_LOD)};
+static const struct brow BG_INTF[] = {BS("性能覆盖层"), BR("覆盖层", B_FPS), BR("位置", B_OVPOS), BR("XRS 加载画面", B_LOADS), BS("菜单"),
+  BR("暂停游戏", B_PAUSE), BR("菜单快捷键", B_SHORT), BR("小菜单", B_SHORTM)};
+static const struct brow BG_SUP[] = {BS("设置码"), BR("你的设置码", B_SHARE), BR("使用设置码", B_USE), BS("关于"), BR("你的 ID", B_ID), BR("版本", B_VER)};
 /* (RC9) TEST tab (test builds only, removed in the final): every image option that only existed in tune.txt, live, with the effective state */
 static int g_short_menu;   /* (RC17) "Short menu" (config menu_curto): 0 = the shortcut opens this menu, 1 = the short menu as before */
 #define NBTAB 6   /* (RC18) the Test tab is gone; (RC21c) + Game load */
@@ -43,10 +43,10 @@ static int g_short_menu;   /* (RC17) "Short menu" (config menu_curto): 0 = the s
 /* tune.txt keys: allowed values, names and the default (same as the build's embedded tune) */
 struct btk { uint8_t id; const char *key; int n; float v[6]; const char *nm[6]; float def; };   /* (RC9) up to 6 values */
 static const struct btk BTK[] = {
-  {B_SMOOTH, "desfoque", 3, {0, 2, 4}, {"Off", "Light", "Normal"}, 0},   /* (RC13) approved XRS: desfoque 0 */   /* (RC9) default 2 (92-BLUR2); row removed from the menu, presets still set it */
+  {B_SMOOTH, "desfoque", 3, {0, 2, 4}, {"Off", "轻度", "正常"}, 0},   /* (RC13) approved XRS: desfoque 0 */   /* (RC9) default 2 (92-BLUR2); row removed from the menu, presets still set it */
   {B_SOFT, "suave", 2, {0, 3}, {"Off", "On"}, 3},   /* (RC18) Recommended */
   {B_CUT, "corte", 2, {0, 1}, {"Off", "On"}, 0},
-  {B_PACE, "adianta", 2, {0, 4}, {"Off", "Steady"}, 4},   /* (RC21b) default Steady (adianta_auto 1 in the tune) */
+  {B_PACE, "adianta", 2, {0, 4}, {"Off", "稳定"}, 4},   /* (RC21b) default Steady (adianta_auto 1 in the tune) */
   {B_FOV, "fov", 4, {100, 103, 106, 110}, {"100%", "103%", "106%", "110%"}, 106},
   {B_LEVE, "leve", 2, {0, 1}, {"Off", "On"}, 0},
   {B_LONGE, "longe", 2, {0, 3}, {"Off", "On"}, 3},
@@ -61,7 +61,7 @@ static const struct btk BTK[] = {
   {B_T_SOMBRA2, "sombra2", 2, {0, 3}, {"Off", "On"}, 3},   /* (RC18) On = 3 (only B: the light follows the NPC car); 1 (A + B) left "effective 0" with leve2 8. leve2 bits: s2_bits */
   {B_T_ICON, "icones", 2, {0, 1}, {"Off", "On"}, 1},
   {B_T_LIXO, "lixo_marca", 2, {0, 1}, {"Off", "On"}, 1},   /* (RC18) Cutscenes at 60: the -10000 marker is no vector only in its pixels (0 = the old rule, cutscenes at 30) */
-  {B_T_LSGH, "lsg_hud", 3, {0, 1, 2}, {"Off", "When driving", "Always"}, 1},   /* (RC10) Lossless + Guard: HUD zones from the real N+1, Guard off the HUD (vg_guard bit 4096) */
+  {B_T_LSGH, "lsg_hud", 3, {0, 1, 2}, {"Off", "驾驶时", "始终"}, 1},   /* (RC10) Lossless + Guard: HUD zones from the real N+1, Guard off the HUD (vg_guard bit 4096) */
 };
 #define NBTK BN(BTK)
 static float g_tk[NBTK]; static uint8_t g_tk_set[NBTK];   /* player's choice (config t_<key>); no choice = default */
@@ -157,7 +157,7 @@ static void big_cfg_save(FILE *c) {
  * Smooth: the earlier look, motion smoothing 4 + soft edges 3, motion blur off (blur2 replaces the smoothing).
  * Custom: picked from the list (opens Advanced) or any other mix. */
 #define NPRE 3   /* (RC18) Recommended (the build defaults, approved on the console 14/12), Performance, Quality */
-static const char *PRESET_NM[NPRE] = {"Recommended", "Performance", "Quality"};
+static const char *PRESET_NM[NPRE] = {"推荐", "性能", "画质"};
 static int g_bcust;   /* Custom picked in the preset row: stays Custom until a preset is picked or Reset */
 static const int PRE_BLUR[NPRE] = {0, 0, 0},   /* (RC21c) XRS Smoothing Off in every preset */ PRE_RES[NPRE] = {1, 0, 2}, PRE_DYN[NPRE] = {0, 0, 0}, PRE_LOD[NPRE] = {70, 70, 100};   /* (RC21f) Draw distance */   /* (RC21e) dynamic Off in every preset */   /* XRS Smoothing; res index: 55/50/60% ((RC21e) Performance 50%); dynamic */
 static int preset_blur(int pr) { return PRE_BLUR[pr]; }
@@ -207,7 +207,7 @@ static int preset_step(int d) {   /* (RC18) list order Recommended, Performance,
   return ORD[(at + 4 + (d < 0 ? -1 : 1)) % 4];
 }
 static int preset_next(void) { return preset_step(1); }
-static const char *big_preset_name(void) { int c = preset_cur(); return c < 0 ? "Custom" : PRESET_NM[c]; }
+static const char *big_preset_name(void) { int c = preset_cur(); return c < 0 ? "自定义" : PRESET_NM[c]; }
 /* Cost of each option in the generated frame (ms when on, 4K). Seeded with console measurements; the
  * injector re-learns it live when an option is changed with the menu open (game paused, static scene). */
 static float big_cost(int id, float x) {   /* cost of the option at value x */
@@ -303,13 +303,13 @@ static int code_old(const uint8_t *c) {   /* the first 5 letters are a valid cod
 static int code_apply(const uint8_t *c);
 static int code_try(const uint8_t *c, int mask) {   /* "Use a code": an old 5-letter code typed over the first 5 letters (the last 3 untouched) is refused even
    * when the 8 letters happen to pass the new check */
-  if ((mask & 0x1f) && !(mask & 0x1e0) && code_old(c)) { snprintf(g_msg, sizeof g_msg, "  Old code (before 2.0). Make a new one."); return 0; }
+  if ((mask & 0x1f) && !(mask & 0x1e0) && code_old(c)) { snprintf(g_msg, sizeof g_msg, "  旧版代码（2.0 之前）。请生成新的。"); return 0; }
   return code_apply(c); }
 static int code_apply(const uint8_t *c) {   /* 8 letters -> options; 0 = invalid (g_msg says why) */
   uint64_t v = 0; for (int i = 0; i < CODE_NL - 1; i++) v = v << 5 | (c[i] & 31u);
   int f[CODE_NF], ok = (c[CODE_NL - 1] & 31u) == code_chk(v);
   if (ok) { for (int i = CODE_NF - 1; i >= 0; i--) { f[i] = (int)(v % (uint64_t)CODE_RX[i]); v /= (uint64_t)CODE_RX[i]; } ok = v < 4; }   /* what is left = reflections, RT shadows */
-  if (!ok) { snprintf(g_msg, sizeof g_msg, code_old(c) ? "  Old code (before 2.0). Make a new one." : "  Invalid code. Check the letters."); return 0; }
+  if (!ok) { snprintf(g_msg, sizeof g_msg, code_old(c) ? "  旧版代码（2.0 之前）。请生成新的。" : "  代码无效，请检查字母。"); return 0; }
   /* the presets' way: every key from the build default (hidden ones included), then the code's fields */
   for (int t = 0; t < NBTK; t++) if (BTK[t].id != B_FLX) { g_tk[t] = BTK[t].def; g_tk_set[t] = 0; }
   for (int i = 0; i < CODE_NF; i++) { int t = btk_find(CODE_ID[i]); if (t < 0) continue;
@@ -324,8 +324,8 @@ static int code_apply(const uint8_t *c) {   /* 8 letters -> options; 0 = invalid
   if (e != cur) g_eng_pend = e;
   else { g_eng_pend = -1; if ((e == 7 || e == 6) && sy_out4k() && ((e == 7 ? g_eng_mgs : g_eng_lss) != sy)) big_eng_apply(e); }   /* same engine, its XRS Sync changed: as the row does */
   int rs = g_set.res != g_res_boot || g_no_vig != g_vig_boot || g_set.gfx != g_gfx_boot || g_weather != g_weather_boot || g_bvh != g_bvh_boot || g_refl != g_refl_boot || g_rtsh != g_rtsh_boot || g_lod != g_lod_boot;
-  snprintf(g_msg, sizeof g_msg, note ? "  Code applied. No Lossless pack: engine kept." : e != cur ? "  Code applied. Engine switches when you close the menu."
-           : rs ? "  Code applied. Some options need a game restart." : "  Code applied.");
+  snprintf(g_msg, sizeof g_msg, note ? "  代码已应用。无 Lossless 包：引擎保持不变。" : e != cur ? "  代码已应用。关闭菜单时会切换引擎。"
+           : rs ? "  代码已应用。部分选项需重启游戏。" : "  代码已应用。");
   return 1;
 }
 static const struct brow *big_rows(int *n) {
@@ -343,39 +343,39 @@ static int big_selectable(const struct brow *r) { return r->kind != V13_SEC && r
 /* Value of each row (static storage: valid until the next build of the list); dim = no setting or cannot change now. */
 static void big_value(int id, const char **val, const char **extra, int *dim) {
   static char b[8][32]; static int k; char *s = b[k++ & 7]; *extra = 0; *dim = 0; int t = btk_find(id);
-  if (nat4k(id)) { *val = "Off"; *extra = "4K only"; *dim = 1; return; }
-  if (t >= 0) { *val = BTK[t].nm[btk_idx(t)]; if (id == B_FOV) *extra = btk_val(t) > 100 ? "wider" : 0;
-    if (id == B_FLX && !lossless_ready()) *extra = "no Lossless pack";   /* (RC13) */
-    if (id == B_SMOOTH && g_set.modo == 8 && g_set.blur) { *dim = 1; *extra = "XRS Smoothing on"; }   /* blur2 replaces it (mbl2: no double blur) */
+  if (nat4k(id)) { *val = "Off"; *extra = "仅 4K"; *dim = 1; return; }
+  if (t >= 0) { *val = BTK[t].nm[btk_idx(t)]; if (id == B_FOV) *extra = btk_val(t) > 100 ? "更宽" : 0;
+    if (id == B_FLX && !lossless_ready()) *extra = "无 Lossless 包";   /* (RC13) */
+    if (id == B_SMOOTH && g_set.modo == 8 && g_set.blur) { *dim = 1; *extra = "XRS 平滑已开"; }   /* blur2 replaces it (mbl2: no double blur) */
     { const char *ew = opt_eff_why(id); if (ew) { if (id != B_T_PROTA && strncmp(ew, "applies", 7)) *val = "Off"; *extra = ew; } }   /* (RC9) effective state, never a silent reset */
     return; }
   switch (id) {
   case B_HDR: *val = g_hdr_now ? "On" : "Off"; *dim = 1; break;
   case B_SYNC: { int e = eng_shown();   /* (RC14) */
     if (e == 8) *val = g_set.fila == 3 ? "Off" : "On";   /* (RC17) on XRS it is the old Latency reduction (fila 2 / 3) */
-    else if (e == 7 || e == 6) { *val = (e == 7 ? g_mgs_on : g_lss_on) ? "On" : "Off"; *extra = !sy_out4k() ? "4K output only" : g_eng_pend >= 0 ? "with the engine" : "new"; if (!sy_out4k()) *dim = 1; }
+    else if (e == 7 || e == 6) { *val = (e == 7 ? g_mgs_on : g_lss_on) ? "On" : "Off"; *extra = !sy_out4k() ? "仅 4K 输出" : g_eng_pend >= 0 ? "随引擎切换" : "需重启"; if (!sy_out4k()) *dim = 1; }
     else { *val = "Off"; *dim = 1; } } break;
   case B_LAT: *val = g_set.fila == 3 ? "Off" : "On"; break;
-  case B_ADV: *val = 0; *extra = "Motion \xC2\xB7 Cars \xC2\xB7 Character"; break;
+  case B_ADV: *val = 0; *extra = "运动 · 车辆 · 角色"; break;
   case B_RES: snprintf(s, 32, "%dp", 2160 * RES_VAL[g_set.res] / 100); *val = s;
-    { char *e = b[k++ & 7]; snprintf(e, 32, "%d%%%s%s", RES_VAL[g_set.res], RES_VAL[g_set.res] >= 67 ? " Heavy" : "", g_set.res != g_res_boot ? " (restart)" : ""); *extra = e; } break;
+    { char *e = b[k++ & 7]; snprintf(e, 32, "%d%%%s%s", RES_VAL[g_set.res], RES_VAL[g_set.res] >= 67 ? " 偏高" : "", g_set.res != g_res_boot ? "（需重启）" : ""); *extra = e; } break;
   case B_DYN: *val = g_res_dyn ? "On" : "Off"; if (g_res_dyn && RES_VAL[g_res_boot] > 50) { int n = snprintf(s, 32, "%d%%", RES_VAL[g_res_boot]); for (int q = 60; q >= 50; q -= 5) if (q < RES_VAL[g_res_boot] && n < 26) n += snprintf(s + n, 32 - n, "/%d%%", q); *extra = s; } break;   /* (RC9) real: your resolution <-> 50% when the game is late */
   case B_SHARP: if (g_set.sharp) { snprintf(s, 32, "%d", g_set.sharp); *val = s; } else *val = "Off"; break;
   case B_OUT:   /* (RC9) XRS runs only with a 4K output (the PS5 scales it down for a 1080p/1440p TV): 1080p/1440p greyed */
-    if (xrs_4k_only()) { *val = "4K"; *extra = "4K only with XRS"; *dim = 1; break; }
-    *val = g_saida == -1 ? "Auto" : g_saida == 1080 ? "1080p" : g_saida == 1440 ? "1440p" : "4K"; *extra = g_saida != g_saida_boot ? "restart" : 0; break;
+    if (xrs_4k_only()) { *val = "4K"; *extra = "仅 4K（XRS）"; *dim = 1; break; }
+    *val = g_saida == -1 ? "Auto" : g_saida == 1080 ? "1080p" : g_saida == 1440 ? "1440p" : "4K"; *extra = g_saida != g_saida_boot ? "需重启" : 0; break;
   case B_MBLUR: { const char *w = blur_off_why(); if (w) { *val = "Off"; *extra = w; *dim = 1; } else { *val = g_set.blur ? "On" : "Off"; const char *ew = opt_eff_why(B_MBLUR); if (ew) { *val = "Off"; *extra = ew; } } } break;
-  case B_FPS: { static const char *OM[4] = {"Off", "FPS", "Summary", "Debug"}; *val = OM[g_ovmode & 3]; *extra = g_ovmode == 1 ? "FPS \xC2\xB7 CPU \xC2\xB7 GPU" : 0; } break;
-  case B_OVPOS: { static const char *PN[3] = {"Top center", "Top left", "Top right"}; *val = PN[g_ovpos % 3]; if (g_ovmode == 0) *dim = 1; } break;
+  case B_FPS: { static const char *OM[4] = {"Off", "FPS", "摘要", "调试"}; *val = OM[g_ovmode & 3]; *extra = g_ovmode == 1 ? "FPS · CPU · GPU" : 0; } break;
+  case B_OVPOS: { static const char *PN[3] = {"顶部居中", "左上", "右上"}; *val = PN[g_ovpos % 3]; if (g_ovmode == 0) *dim = 1; } break;
   case B_MAP60: *val = g_map60 ? "On" : "Off"; break;
-  case B_VIG: *val = g_no_vig ? "Off" : "On"; *extra = g_no_vig != g_vig_boot ? "restart" : 0; break;
-  case B_GFX: *val = g_set.gfx ? "Off" : "On"; *extra = g_set.gfx != g_gfx_boot ? "restart" : 0; break;
-  case B_BVH: *val = g_bvh ? "On" : "Off"; *extra = g_bvh != g_bvh_boot ? "restart" : 0; break;
-  case B_REFL: *val = g_refl ? "On" : "Off"; *extra = g_refl != g_refl_boot ? "restart" : 0; break;
-  case B_RTSH: *val = g_rtsh ? "On" : "Off"; *extra = g_rtsh != g_rtsh_boot ? "restart" : 0; break;
-  case B_LOD: snprintf(s, 32, "%d%%", g_lod); *val = s; *extra = g_lod != g_lod_boot ? "restart" : 0; break;
-  case B_WEATHER: *val = g_weather ? "On" : "Off"; *extra = g_weather != g_weather_boot ? "restart" : 0; break;
-  case B_PRESET: *val = g_set.modo == 8 ? big_preset_name() : HDR_LIM ? "Recommended (HDR)" : PRESETS[g_set.preset].name; break;
+  case B_VIG: *val = g_no_vig ? "Off" : "On"; *extra = g_no_vig != g_vig_boot ? "需重启" : 0; break;
+  case B_GFX: *val = g_set.gfx ? "Off" : "On"; *extra = g_set.gfx != g_gfx_boot ? "需重启" : 0; break;
+  case B_BVH: *val = g_bvh ? "On" : "Off"; *extra = g_bvh != g_bvh_boot ? "需重启" : 0; break;
+  case B_REFL: *val = g_refl ? "On" : "Off"; *extra = g_refl != g_refl_boot ? "需重启" : 0; break;
+  case B_RTSH: *val = g_rtsh ? "On" : "Off"; *extra = g_rtsh != g_rtsh_boot ? "需重启" : 0; break;
+  case B_LOD: snprintf(s, 32, "%d%%", g_lod); *val = s; *extra = g_lod != g_lod_boot ? "需重启" : 0; break;
+  case B_WEATHER: *val = g_weather ? "On" : "Off"; *extra = g_weather != g_weather_boot ? "需重启" : 0; break;
+  case B_PRESET: *val = g_set.modo == 8 ? big_preset_name() : HDR_LIM ? "推荐 (HDR)" : PRESETS[g_set.preset].name; break;
   case B_PAUSE: *val = g_bpause ? "On" : "Off"; break;
   case B_SHORTM: *val = g_short_menu ? "On" : "Off"; break;
   case B_LOADS: *val = g_carreg ? "On" : "Off"; break;
@@ -399,63 +399,63 @@ static void big_value(int id, const char **val, const char **extra, int *dim) {
 static void big_help(int id, const char **t, const char **l) {
   for (int i = 0; i < 4; i++) l[i] = 0;
   switch (id) {
-  case B_ENG: *t = "Frame generation";
-    if (!g_set.fg) { l[0] = "Off: the game runs at 30 FPS."; l[1] = "Pick an engine to turn it on."; break; }
-    if (eng_cur() == 8) { l[0] = "XRS: our own engine, in beta."; l[1] = "Best quality, no added lag."; l[2] = "Some scenes can still show"; l[3] = "small glitches."; break; }   /* (RC19) approved text (XRS (Beta)) */
-    else if (eng_cur() == 7) { l[0] = "MihawkGen: built in,"; l[1] = "works for everyone."; l[2] = g_eng_mgs ? "Running in XRS Sync timing." : 0; }
-    else { l[0] = "Lossless: uses your Lossless"; l[1] = "Scaling files. Lighter."; l[2] = g_eng_lss ? "Running in XRS Sync timing." : 0; }
-    l[3] = "Off is the last choice."; break;
-  case B_SYNC: *t = "XRS Sync"; l[0] = "Removes the input lag frame"; l[1] = "gen adds, on every engine:"; l[2] = "XRS, Lossless and MihawkGen."; l[3] = "Off: about 1 frame more lag."; break;   /* (RC18) approved text */
-  case B_HDR: *t = "HDR"; l[0] = "Follows your console and TV."; l[1] = "Detected automatically."; break;
-  case B_LEVE: *t = "Light mode"; l[0] = "Skips the car and shadow fixes"; l[1] = "for the lowest cost."; l[2] = "Shadows may flicker while driving."; break;
-  case B_LONGE: *t = "Static-light fix"; l[0] = "Keeps shadows that stay still on"; l[1] = "screen from being dragged along"; l[2] = "with the road: your car, screen"; l[3] = "edges and traffic."; break;
-  case B_CAMADA: *t = "Shadow layer"; l[0] = "The shadow under a car follows"; l[1] = "that car's own motion."; break;
-  case B_LAT: *t = "Latency reduction"; l[0] = "On: lower input lag."; l[1] = "Off: a little smoother."; break;
-  case B_ADV: *t = "Advanced"; l[0] = "Fine tuning of motion, cars"; l[1] = "and the character."; break;
-  case B_RES: *t = "Render resolution"; l[0] = "Resolution the game draws at"; l[1] = "before it is scaled to 4K."; l[2] = "Lower is lighter, softer image."; l[3] = RES_VAL[g_set.res] >= 67 ? "~Heavy: may cause stutter or issues." : "~Applies after loading."; break;
-  case B_PRESET: *t = "Preset"; l[0] = "Recommended: the tested setup."; l[1] = "Performance: lighter, holds 60"; l[2] = "in heavy scenes."; l[3] = "Quality: cleaner image, heavier."; break;   /* (RC18) approved text */
-  case B_OVPOS: *t = "Position"; l[0] = "Top center \xC2\xB7 Top left \xC2\xB7 Top right."; l[1] = "All sit at the top edge."; break;
-  case B_MAP60: *t = "Map & menus at 60"; l[0] = "Big map, pause menu and phone"; l[1] = "move at 60 instead of 30."; l[2] = "Turn off if the map looks"; l[3] = "wobbly while you drag it."; break;
-  case B_VIG: *t = "Vignette"; l[0] = "The dark screen edges when"; l[1] = "driving or aiming."; l[2] = "~Applies after a game restart."; break;
-  case B_BVH: *t = "Lighter ray tracing"; l[0] = "Ray tracing uses a simpler copy"; l[1] = "of the city: far or small things"; l[2] = "can look simpler in reflections."; l[3] = "~Applies after a game restart."; break;
-  case B_REFL: *t = "Lighter reflections"; l[0] = "Half the size of the reflection"; l[1] = "map: reflections on cars and"; l[2] = "glass look a bit softer."; l[3] = "~Applies after a game restart."; break;
-  case B_RTSH: *t = "Lighter RT shadows"; l[0] = "No ray traced shadows from moving"; l[1] = "objects and from distant lights:"; l[2] = "fewer fine shadows at night."; l[3] = "~Applies after a game restart."; break;
-  case B_LOD: *t = "Draw distance"; l[0] = "100% is the game as it comes."; l[1] = "90%, 80% or 70%: less detail far"; l[2] = "away, less load on the console."; l[3] = "~Applies after a game restart."; break;
-  case B_GFX: *t = "Lighter graphics"; l[0] = "Lighter shadows and fog:"; l[1] = "steadier 60 FPS."; l[2] = "~Applies after a game restart."; break;
-  case B_WEATHER: *t = "Weather fix"; l[0] = "Rain, storms, fog and seasons."; l[1] = "~Applies after a game restart."; break;
-  case B_SHARP: *t = "Sharpness"; l[0] = "Off to 6. 4 is the default."; break;
-  case B_OUT: *t = "Output resolution"; l[0] = "Resolution sent to your TV."; if (xrs_4k_only()) { l[1] = "XRS always runs at 4K."; l[2] = "Your PS5 scales it down for"; l[3] = "a 1080p or 1440p TV."; } break;   /* (RC9) */
-  case B_FOV: *t = "Field of view"; l[0] = "How much of the world you see."; l[1] = "106% is a little wider."; break;
-  case B_MBLUR: *t = "XRS Smoothing"; l[0] = "Smooths fast-moving cars and their"; l[1] = "shadows on every frame you see."; l[2] = "Your character stays sharp."; l[3] = blur_off_why() ? "~XRS only." : "Off by default."; break;
-  case B_SMOOTH: *t = "Motion smoothing"; l[0] = "A light blur on moving things"; l[1] = "that hides small flaws."; if (g_set.modo == 8 && g_set.blur) l[2] = "~Off while XRS Smoothing is on."; break;
-  case B_PACE: *t = "Frame pacing"; l[0] = "Steady: evens out frame timing."; l[1] = "Turn off if the game feels slower."; break;
-  case B_CUT: *t = "Scene cut fix"; l[0] = "On a camera cut, shows the new"; l[1] = "frame instead of a mix of both."; break;
-  case B_FLX: *t = "Optical flow"; l[0] = "Off \xC2\xB7 Lossless.";
-    if (g_cbm_bad) { static char wb[140]; snprintf(wb, sizeof wb, "!Lossless: %s", g_cbm_why); l[1] = wb; }
-    else { l[1] = "Lossless: your Lossless pack on the"; l[2] = "screen, XRS on the HUD. Heavier."; } break;
-  case B_DET: *t = "Shadow under traffic"; l[0] = "Keeps the shadow under other"; l[1] = "cars in place while they drive."; l[2] = "Turn off if you see marks left"; l[3] = "behind wheels."; break;
-  case B_FLX2: *t = "Sky & world fix"; l[0] = "Steadier tree tops and edges"; l[1] = "against a bright sky."; break;
-  case B_EDGE: *t = "Edge cleanup"; l[0] = "Cleaner outline around"; l[1] = "the character."; break;
-  case B_SOFT: *t = "Soft edges"; l[0] = "Softens the character outline."; break;
-  case B_SOL: *t = "Backlight fix"; l[0] = "Keeps the head and hair from"; l[1] = "flickering in front of the sun."; break;
-  case B_FPS: *t = "Overlay"; l[0] = "Off \xC2\xB7 FPS \xC2\xB7 Summary \xC2\xB7 Debug."; l[1] = "Summary: FPS, temperatures and"; l[2] = "frame generation cost."; l[3] = "Debug: every number we measure."; break;
-  case B_DYN: *t = "Dynamic resolution"; l[0] = "Steps down to 55%, then 50%,"; l[1] = "only while the game is late,"; l[2] = "then back up. Off by default."; break;
-  case B_SHARE: *t = "Your code"; l[0] = "Your settings as a short code."; l[1] = "Share it on Discord, or use"; l[2] = "someone else's below."; break;
-  case B_USE: *t = "Use a code"; if (g_ced) { l[0] = "Up/Down: change the letter."; l[1] = "Left/Right: next letter."; l[2] = "X applies, O cancels."; }
-    else { l[0] = "Type a code someone shared"; l[1] = "to copy their settings."; l[2] = "X starts typing."; } break;
-  case B_PAUSE: *t = "Pause game"; l[0] = "Pauses the game while this menu"; l[1] = "is open, when the game allows it."; break;
-  case B_SHORT: *t = "Menu shortcut"; l[0] = "Buttons that open the LPZ menu."; break;
-  case B_SHORTM: *t = "Short menu"; l[0] = "Off: the shortcut opens"; l[1] = "this menu."; l[2] = "On: the shortcut opens the"; l[3] = "short menu again."; break;
-  case B_T_LIXO: *t = "Cutscenes at 60"; l[0] = "On: cutscenes also run"; l[1] = "at 60 FPS."; l[2] = "Off: cutscenes stay at 30,"; l[3] = "like before."; break;
-  case B_LOADS: *t = "XRS loading screen"; l[0] = "Off: no loading indicator"; l[1] = "when XRS starts or switches."; l[2] = "60 FPS still begins when"; l[3] = "XRS is ready (a few seconds)."; break;
-  case B_T_PROTA: *t = "Player protection"; l[0] = "Keeps your character clean"; l[1] = "while it moves."; break;
-  case B_T_MIX: *t = "Blend unsure areas"; l[0] = "Where the in-between frame is"; l[1] = "unsure, blends the real frames."; break;
-  case B_T_BORDA: *t = "Screen-edge blur"; l[0] = "Softens what enters at the"; l[1] = "screen edges."; break;
-  case B_T_B2: *t = "XRS Smoothing strength"; l[0] = "How strong XRS Smoothing is."; l[1] = "2 is the default."; break;
-  case B_T_SOMBRA2: *t = "Car shadows"; l[0] = "The shadow under the cars"; l[1] = "moves with the car."; l[2] = "Off: the game's shadow stays"; l[3] = "where it was in the real frame."; break;
-  case B_T_ICON: *t = "World icons at 60"; l[0] = "Map markers and icons in the"; l[1] = "world move at 60."; break;
-  case B_REPORT: *t = "Report a problem"; l[0] = "Sends a short report with your ID"; l[1] = "and current settings, so we can"; l[2] = "find what went wrong."; l[3] = "No personal data."; break;
-  case B_ID: *t = "Your ID"; l[0] = "Tell it to us when you report"; l[1] = "a problem."; break;
+  case B_ENG: *t = "帧生成";
+    if (!g_set.fg) { l[0] = "关闭：游戏以 30 FPS 运行。"; l[1] = "选一个引擎即可开启。"; break; }
+    if (eng_cur() == 8) { l[0] = "XRS：自研引擎（测试版）。"; l[1] = "最佳画质，不增加延迟。"; l[2] = "部分场景仍可能"; l[3] = "出现小瑕疵。"; break; }   /* (RC19) approved text (XRS (Beta)) */
+    else if (eng_cur() == 7) { l[0] = "MihawkGen：内置，"; l[1] = "所有主机可用。"; l[2] = g_eng_mgs ? "正以 XRS Sync 时序运行。" : 0; }
+    else { l[0] = "Lossless：使用你的"; l[1] = "Lossless 文件，更省 GPU。"; l[2] = g_eng_lss ? "正以 XRS Sync 时序运行。" : 0; }
+    l[3] = "最后一项是关闭。"; break;
+  case B_SYNC: *t = "XRS Sync"; l[0] = "消除帧生成带来的"; l[1] = "额外输入延迟，支持："; l[2] = "XRS、Lossless、MihawkGen。"; l[3] = "关闭：约多 1 帧延迟。"; break;   /* (RC18) approved text */
+  case B_HDR: *t = "HDR"; l[0] = "跟随主机和电视设置。"; l[1] = "自动检测。"; break;
+  case B_LEVE: *t = "轻量模式"; l[0] = "跳过车辆与阴影修复，"; l[1] = "开销最低。"; l[2] = "驾驶时阴影可能闪烁。"; break;
+  case B_LONGE: *t = "静态光照修复"; l[0] = "让屏幕上静止的阴影"; l[1] = "不被路面拖走：你的车、"; l[2] = "屏幕边缘和车流。"; l[3] = 0; break;
+  case B_CAMADA: *t = "阴影层"; l[0] = "车底阴影跟随"; l[1] = "该车自身的运动。"; break;
+  case B_LAT: *t = "降低延迟"; l[0] = "开：输入延迟更低。"; l[1] = "关：画面更平滑。"; break;
+  case B_ADV: *t = "高级"; l[0] = "微调运动、车辆"; l[1] = "和角色。"; break;
+  case B_RES: *t = "渲染分辨率"; l[0] = "游戏绘制分辨率，"; l[1] = "之后再拉伸到 4K。"; l[2] = "越低越轻量、越柔和。"; l[3] = RES_VAL[g_set.res] >= 67 ? "~偏高：可能卡顿或出错。" : "~加载后生效。"; break;
+  case B_PRESET: *t = "预设"; l[0] = "推荐：已验证的配置。"; l[1] = "性能：更轻量，重载场景"; l[2] = "也能保持 60。"; l[3] = "画质：画面更干净，开销更高。"; break;   /* (RC18) approved text */
+  case B_OVPOS: *t = "位置"; l[0] = "顶部居中 · 左上 · 右上。"; l[1] = "都在屏幕顶部。"; break;
+  case B_MAP60: *t = "地图与菜单 60"; l[0] = "大地图、暂停菜单和手机"; l[1] = "以 60 而不是 30 刷新。"; l[2] = "拖动时地图看起来"; l[3] = "晃动的话就关掉。"; break;
+  case B_VIG: *t = "暗角"; l[0] = "驾驶或瞄准时"; l[1] = "屏幕四周会变暗。"; l[2] = "~重启游戏后生效。"; break;
+  case B_BVH: *t = "精简光线追踪"; l[0] = "光线追踪使用更简单的"; l[1] = "城市拷贝：远处或小的物体"; l[2] = "在反射中可能更简单。"; l[3] = "~重启游戏后生效。"; break;
+  case B_REFL: *t = "精简反射"; l[0] = "反射贴图尺寸减半："; l[1] = "车身和玻璃上的反射"; l[2] = "会略柔和一些。"; l[3] = "~重启游戏后生效。"; break;
+  case B_RTSH: *t = "精简 RT 阴影"; l[0] = "关闭移动物体和远处光源"; l[1] = "的光线追踪阴影："; l[2] = "夜间细节阴影会变少。"; l[3] = "~重启游戏后生效。"; break;
+  case B_LOD: *t = "绘制距离"; l[0] = "100% 为游戏原始设置。"; l[1] = "90%/80%/70%：远处细节更少，"; l[2] = "主机负载更低。"; l[3] = "~重启游戏后生效。"; break;
+  case B_GFX: *t = "精简画面"; l[0] = "精简阴影与雾："; l[1] = "60 FPS 更稳。"; l[2] = "~重启游戏后生效。"; break;
+  case B_WEATHER: *t = "天气修复"; l[0] = "雨、风暴、雾与季节。"; l[1] = "~重启游戏后生效。"; break;
+  case B_SHARP: *t = "锐度"; l[0] = "关闭到 6，默认 4。"; break;
+  case B_OUT: *t = "输出分辨率"; l[0] = "输出到电视的分辨率。"; if (xrs_4k_only()) { l[1] = "XRS 始终以 4K 运行。"; l[2] = "PS5 会缩放到"; l[3] = "1080p/1440p 电视。"; } break;   /* (RC9) */
+  case B_FOV: *t = "视野 (FOV)"; l[0] = "你能看到的世界范围。"; l[1] = "106% 会稍宽一些。"; break;
+  case B_MBLUR: *t = "XRS 平滑"; l[0] = "让快速移动的车辆及其"; l[1] = "阴影在每一帧都更平滑。"; l[2] = "角色保持清晰。"; l[3] = blur_off_why() ? "~仅 XRS。" : "默认关闭。"; break;
+  case B_SMOOTH: *t = "运动平滑"; l[0] = "对运动物体加轻微模糊，"; l[1] = "掩盖细小瑕疵。"; if (g_set.modo == 8 && g_set.blur) l[2] = "~XRS 平滑开启时关闭。"; break;
+  case B_PACE: *t = "帧节奏"; l[0] = "稳定：让帧间隔更均匀。"; l[1] = "感觉变慢就关掉。"; break;
+  case B_CUT: *t = "镜头切换修复"; l[0] = "镜头切换时直接显示新帧，"; l[1] = "而不是两帧混合。"; break;
+  case B_FLX: *t = "光流"; l[0] = "关闭 · Lossless。";
+    if (g_cbm_bad) { static char wb[140]; snprintf(wb, sizeof wb, "!Lossless：%s", g_cbm_why); l[1] = wb; }
+    else { l[1] = "Lossless：主画面用你的"; l[2] = "Lossless，HUD 用 XRS。开销更高。"; } break;
+  case B_DET: *t = "车流阴影"; l[0] = "让其他车辆下方的阴影"; l[1] = "随车移动。"; l[2] = "如果车轮后出现拖影"; l[3] = "就关掉。"; break;
+  case B_FLX2: *t = "天空与世界修复"; l[0] = "让树梢和明亮天空下的"; l[1] = "边缘更稳定。"; break;
+  case B_EDGE: *t = "边缘清理"; l[0] = "让角色轮廓"; l[1] = "更干净。"; break;
+  case B_SOFT: *t = "柔和边缘"; l[0] = "柔化角色轮廓。"; break;
+  case B_SOL: *t = "逆光修复"; l[0] = "避免头部和头发在阳光下"; l[1] = "闪烁。"; break;
+  case B_FPS: *t = "覆盖层"; l[0] = "关闭 · FPS · 摘要 · 调试。"; l[1] = "摘要：帧率、温度和"; l[2] = "帧生成开销。"; l[3] = "调试：所有测量数据。"; break;
+  case B_DYN: *t = "动态分辨率"; l[0] = "游戏吃紧时降到 55%、再降到"; l[1] = "50%，之后恢复。"; l[2] = "默认关闭。"; break;
+  case B_SHARE: *t = "你的设置码"; l[0] = "你的设置浓缩成短码。"; l[1] = "可发到 Discord，或在下面"; l[2] = "使用别人的码。"; break;
+  case B_USE: *t = "使用设置码"; if (g_ced) { l[0] = "上/下：改字母。"; l[1] = "左/右：下一个字母。"; l[2] = "✕ 应用，○ 取消。"; }
+    else { l[0] = "输入别人分享的码，"; l[1] = "复制其设置。"; l[2] = "✕ 开始输入。"; } break;
+  case B_PAUSE: *t = "暂停游戏"; l[0] = "打开此菜单时暂停游戏，"; l[1] = "游戏允许时生效。"; break;
+  case B_SHORT: *t = "菜单快捷键"; l[0] = "打开 LPZ 菜单的按键。"; break;
+  case B_SHORTM: *t = "小菜单"; l[0] = "关：快捷键打开"; l[1] = "此菜单。"; l[2] = "开：快捷键打开"; l[3] = "小菜单。"; break;
+  case B_T_LIXO: *t = "过场动画 60"; l[0] = "开：过场动画也以"; l[1] = "60 FPS 运行。"; l[2] = "关：过场动画保持 30，"; l[3] = "和以前一样。"; break;
+  case B_LOADS: *t = "XRS 加载画面"; l[0] = "关：XRS 启动或切换时"; l[1] = "不显示加载提示。"; l[2] = "XRS 就绪后（几秒内）"; l[3] = "仍会开启 60 FPS。"; break;
+  case B_T_PROTA: *t = "角色保护"; l[0] = "保持角色移动时"; l[1] = "画面干净。"; break;
+  case B_T_MIX: *t = "融合不确定区域"; l[0] = "中间帧不确定的地方，"; l[1] = "混合真实帧。"; break;
+  case B_T_BORDA: *t = "屏幕边缘模糊"; l[0] = "柔化从屏幕边缘"; l[1] = "进入的画面。"; break;
+  case B_T_B2: *t = "XRS 平滑强度"; l[0] = "XRS 平滑的强度。"; l[1] = "默认 2。"; break;
+  case B_T_SOMBRA2: *t = "车辆阴影"; l[0] = "车底阴影"; l[1] = "随车移动。"; l[2] = "关：游戏原生阴影停在"; l[3] = "真实帧的位置。"; break;
+  case B_T_ICON: *t = "世界图标 60"; l[0] = "地图标记和世界中的图标"; l[1] = "以 60 刷新。"; break;
+  case B_REPORT: *t = "反馈问题"; l[0] = "发送一份简短报告（你的 ID"; l[1] = "和当前设置），方便我们"; l[2] = "排查问题。"; l[3] = "不含个人数据。"; break;
+  case B_ID: *t = "你的 ID"; l[0] = "反馈问题时"; l[1] = "请告诉我们。"; break;
   default: *t = 0; break;
   }
 }
@@ -476,17 +476,17 @@ static void big_build(void) {
   v.tab = g_btab; v.rows = rows; v.n = n; v.focus = g_bfocus; v.style = 2;
   v.engine = !g_set.fg ? "Off" : g_set.modo == 8 ? big_eng_row(eng_cur()) : gen_name();   /* (RC14) MihawkGen in XRS Sync timing shows as MihawkGen */
   if (g_eng_pend >= 0) v.engine = big_eng_row(g_eng_pend);   /* (RC12) preview until X */   /* Off = frame_gen 0 (same switch as the short menu and the shortcut) */
-  v.eng_tag = g_eng_pend >= 0 ? "Pending" : eng_cur() == 8 ? "Default" : 0;   /* (RC13) */
-  v.eng_sub = !g_set.fg ? "Frame generation off  \xC2\xB7  30 FPS" : g_set.modo == 8 ? "30 \xE2\x86\x92 60 FPS  \xC2\xB7  no added input lag" : "30 \xE2\x86\x92 60 FPS";
+  v.eng_tag = g_eng_pend >= 0 ? "待切换" : eng_cur() == 8 ? "默认" : 0;   /* (RC13) */
+  v.eng_sub = !g_set.fg ? "帧生成已关  ·  30 FPS" : g_set.modo == 8 ? "30 → 60 FPS  ·  不增加输入延迟" : "30 → 60 FPS";
   const char *t, *l[4]; big_help(R[g_bfocus].id, &t, l);
   if (*g_msg) { const char *m = g_msg; while (*m == ' ') m++; t = R[g_bfocus].label; l[0] = m; l[1] = l[2] = l[3] = 0; }
-  if (!t) { t = R[g_bfocus].label; l[0] = (rows[g_bfocus].dim) ? "~Coming soon" : 0; }
+  if (!t) { t = R[g_bfocus].label; l[0] = (rows[g_bfocus].dim) ? "~即将推出" : 0; }
   v.ptit = t; v.nptxt = 0; for (int i = 0; i < 4; i++) if (l[i]) v.ptxt[v.nptxt++] = l[i];
   v.fps_panel = g_btab == 0 && R[g_bfocus].id == B_ENG && g_set.fg;   /* no 30 -> 60 card while frame generation is off */
   v.load_ms = g_bmid_ok && g_set.modo == 8 && !(g_btab == 0 && R[g_bfocus].id == B_ENG) ? g_bmid_ms : -1;   /* budget bar: measured mid-frame cost */
   v.confirm = g_bconfirm;
   if (g_bconfirm == 2) { static char l1[80]; int c = eng_cur();   /* (RC13) engine switch box */
-    snprintf(l1, sizeof l1, "Engine changes from %s to %s.", big_eng_name(c), big_eng_name(g_eng_pend)); v.cf_l1 = l1; }
+    snprintf(l1, sizeof l1, "引擎从 %s 切换到 %s。", big_eng_name(c), big_eng_name(g_eng_pend)); v.cf_l1 = l1; }
   v.proj_ms = v.load_ms >= 0 ? big_proj(R[g_bfocus].id) : -1;
   v13_draw(&v);
 }
@@ -519,25 +519,25 @@ static int big_change(int id, int d, uint32_t pressed) {
   if (nat4k(id)) return 0;
   if (id == B_FLX) {   /* (RC13) Optical flow = engine: Lossless switches to the Lossless + Guard engine, Off back to XRS Sync; applied at once */
     if (g_set.fg && g_set.modo == 6) { big_eng_apply(8); return 1; }
-    if (!lossless_ready()) { snprintf(g_msg, sizeof g_msg, "  Lossless: no lossless.pack for this output"); return 0; }
+    if (!lossless_ready()) { snprintf(g_msg, sizeof g_msg, "  Lossless：此输出方式没有 lossless.pack"); return 0; }
     big_eng_apply(6); return 1; }
   if (t >= 0) { int k = (btk_idx(t) + BTK[t].n + d) % BTK[t].n; float old = btk_val(t);
-    if (id == B_FLX && BTK[t].v[k] > 8 && BTK[t].v[k] < 9.5f && g_cbm_bad) {   /* (RC9) only Lossless needs the pack/guard; FSR (10) does not */ k = (k + BTK[t].n + d) % BTK[t].n; snprintf(g_msg, sizeof g_msg, "  Lossless: %s", g_cbm_why); }   /* greyed out: skipped */
+    if (id == B_FLX && BTK[t].v[k] > 8 && BTK[t].v[k] < 9.5f && g_cbm_bad) {   /* (RC9) only Lossless needs the pack/guard; FSR (10) does not */ k = (k + BTK[t].n + d) % BTK[t].n; snprintf(g_msg, sizeof g_msg, "  Lossless：%s", g_cbm_why); }   /* greyed out: skipped */
     g_tk[t] = BTK[t].v[k]; g_tk_set[t] = 1; tune_put(BTK[t].key, g_tk[t]); if (id == B_T_B2) blur_apply(); if (id == B_T_SOMBRA2) s2_bits();   /* (RC9) strength only counts with XRS Smoothing On */
     if (g_bmid_ok && id != B_FOV) {   /* the bar moves at once; the injector checks by measuring */
       if (g_bl_id < 0) g_bl_base = g_bmid_raw >= 0 ? g_bmid_raw : g_bmid_ms;
       else if (g_bl_id != id) g_bl_base = g_bmid_ms;   /* another option in the middle of a measurement: the estimate becomes the base */
       g_bmid_ms = fmaxf(g_bmid_ms + big_cost(id, g_tk[t]) - big_cost(id, old), 0.1f);
       g_bl_frac = (g_bl_id == id ? g_bl_frac : 0) + big_frac(id, g_tk[t]) - big_frac(id, old); g_bl_id = id; g_bl_new = 1; }
-    if (id == B_FOV) snprintf(g_msg, sizeof g_msg, "  Field of view: may need a game restart"); return 0; }
+    if (id == B_FOV) snprintf(g_msg, sizeof g_msg, "  视野：可能需要重启游戏"); return 0; }
   switch (id) {
   case B_SYNC: {   /* (RC14) X toggles it for MihawkGen and (RC15) Lossless; XRS is always in sync (greyed) */
     { int e = eng_shown(); if (e == 8) { g_set.fila = g_set.fila == 3 ? 2 : 3; return 1; }   /* (RC17) XRS: latency reduction */
       if (e != 7 && e != 6) return 0;
-      if (!sy_out4k()) { snprintf(g_msg, sizeof g_msg, "  XRS Sync: 4K output only"); return 0; }
+      if (!sy_out4k()) { snprintf(g_msg, sizeof g_msg, "  XRS Sync：仅 4K 输出"); return 0; }
       int on; if (e == 7) on = g_mgs_on = !g_mgs_on; else on = g_lss_on = !g_lss_on;   /* (RC15) Lossless too */
-      if (g_eng_pend < 0 && eng_cur() == e) { big_eng_apply(e); snprintf(g_msg, sizeof g_msg, "  XRS Sync %s. The game shows 30 FPS for 1-2 seconds.", on ? "on" : "off"); return 1; } }
-    snprintf(g_msg, sizeof g_msg, "  Applies with the engine when you close the menu"); return 1; }
+      if (g_eng_pend < 0 && eng_cur() == e) { big_eng_apply(e); snprintf(g_msg, sizeof g_msg, "  XRS Sync 已%s。游戏会显示 30 FPS 约 1-2 秒。", on ? "开启" : "关闭"); return 1; } }
+    snprintf(g_msg, sizeof g_msg, "  关闭菜单时随引擎生效"); return 1; }
   case B_ENG: {   /* Frame gen row: XRS, Lossless, MihawkGen, Off. Off = frame_gen 0; picking an engine turns it back on */
     int ord[4], ne = 0; ord[ne++] = 8; if (lossless_ready()) ord[ne++] = 6; ord[ne++] = 7;   /* (RC14) order XRS / Lossless / MihawkGen */
     /* (RC13) left/right (or X) only move the pending choice (g_eng_pend, row tagged "Pending"); nothing is applied. Closing the
@@ -546,7 +546,7 @@ static int big_change(int id, int d, uint32_t pressed) {
     int cur = eng_shown();
     int at = ne; for (int i = 0; i < ne; i++) if (ord[i] == cur) at = i;
     { int to = (at + ne + 1 + d) % (ne + 1); g_eng_pend = to == ne ? 0 : ord[to];
-      if (g_eng_pend == eng_cur()) g_eng_pend = -1; else snprintf(g_msg, sizeof g_msg, "  Applies when you close the menu"); }
+      if (g_eng_pend == eng_cur()) g_eng_pend = -1; else snprintf(g_msg, sizeof g_msg, "  关闭菜单后生效"); }
     return 0; }
   case B_DYN: g_res_dyn = !g_res_dyn; return 1;   /* (RC9) live (main.c res_auto_tick), saved in the config */
   case B_LAT: g_set.fila = g_set.fila == 3 ? 2 : 3; return 1;
@@ -559,16 +559,16 @@ static int big_change(int id, int d, uint32_t pressed) {
   case B_MAP60: g_map60 = !g_map60; return 1;
   case B_VIG: menu_change(1, AV_VIG, d > 0 ? BT_RIGHT : BT_LEFT); return 1;
   case B_GFX: menu_change(1, AV_GFX, d > 0 ? BT_RIGHT : BT_LEFT); return 1;
-  case B_BVH: g_bvh = !g_bvh; if (g_bvh != g_bvh_boot) snprintf(g_msg, sizeof g_msg, "  Applies after game restart"); return 0;
-  case B_REFL: g_refl = !g_refl; if (g_refl != g_refl_boot) snprintf(g_msg, sizeof g_msg, "  Applies after game restart"); return 0;
-  case B_RTSH: g_rtsh = !g_rtsh; if (g_rtsh != g_rtsh_boot) snprintf(g_msg, sizeof g_msg, "  Applies after game restart"); return 0;
+  case B_BVH: g_bvh = !g_bvh; if (g_bvh != g_bvh_boot) snprintf(g_msg, sizeof g_msg, "  重启游戏后生效"); return 0;
+  case B_REFL: g_refl = !g_refl; if (g_refl != g_refl_boot) snprintf(g_msg, sizeof g_msg, "  重启游戏后生效"); return 0;
+  case B_RTSH: g_rtsh = !g_rtsh; if (g_rtsh != g_rtsh_boot) snprintf(g_msg, sizeof g_msg, "  重启游戏后生效"); return 0;
   case B_LOD: { static const int LV[4] = {100, 90, 80, 70}; int k = 0; for (int i = 0; i < 4; i++) if (LV[i] == g_lod) k = i;
-    g_lod = LV[(k + 4 + (d > 0 ? 1 : -1)) % 4]; if (g_lod != g_lod_boot) snprintf(g_msg, sizeof g_msg, "  Applies after game restart"); return 0; }
+    g_lod = LV[(k + 4 + (d > 0 ? 1 : -1)) % 4]; if (g_lod != g_lod_boot) snprintf(g_msg, sizeof g_msg, "  重启游戏后生效"); return 0; }
   case B_WEATHER: menu_change(1, AV_WEATHER, d > 0 ? BT_RIGHT : BT_LEFT); return 1;
   case B_USE: if (pressed & BT_CROSS) { code_now(g_cbuf); g_ced = 1; g_cpos = 0; g_cmask = 0; } return 0;
   case B_PRESET: if (g_set.modo != 8) { menu_change(0, IT_PRESET, d > 0 ? BT_RIGHT : BT_LEFT); return 1; }
     { int pn = preset_step(d);
-      if (pn < 0) { g_bcust = 1; g_btab = 1; big_focus_first(); snprintf(g_msg, sizeof g_msg, "  Custom: set each option here"); return 0; }   /* Custom opens Advanced, values kept */
+      if (pn < 0) { g_bcust = 1; g_btab = 1; big_focus_first(); snprintf(g_msg, sizeof g_msg, "  自定义：在此逐项设置"); return 0; }   /* Custom opens Advanced, values kept */
       float p0 = g_bmid_ok && pn == preset_next() ? big_proj(B_PRESET) : -1; big_preset_set(pn); if (p0 > 0) g_bmid_ms = p0; } return 1;
   case B_PAUSE: g_bpause = !g_bpause; return 0;
   case B_SHORTM: g_short_menu = !g_short_menu; return 0;
@@ -579,7 +579,7 @@ static int big_change(int id, int d, uint32_t pressed) {
 }
 static void big_defaults(void) {   /* triangle (after confirmation): tune keys back to the build defaults; sharpness 4 */
   for (int i = 0; i < NBTK; i++) { g_tk_set[i] = 0; tune_put(BTK[i].key, BTK[i].def); }
-  g_bvh = 1; g_lod = PRE_LOD[0]; g_refl = g_rtsh = 1; g_set.sharp = 4; g_map60 = 1; g_carga = 0; g_set.blur = PRE_BLUR[0]; g_set.res = PRE_RES[0]; g_res_dyn = PRE_DYN[0]; blur_apply(); s2_bits(); g_bcust = 0;   /* (RC18) = Recommended */ snprintf(g_msg, sizeof g_msg, "  Recommended settings restored");
+  g_bvh = 1; g_lod = PRE_LOD[0]; g_refl = g_rtsh = 1; g_set.sharp = 4; g_map60 = 1; g_carga = 0; g_set.blur = PRE_BLUR[0]; g_set.res = PRE_RES[0]; g_res_dyn = PRE_DYN[0]; blur_apply(); s2_bits(); g_bcust = 0;   /* (RC18) = Recommended */ snprintf(g_msg, sizeof g_msg, "  已恢复推荐设置");
 }
 /* Pad handling while the big menu is open. Returns: bit 0 = redraw, bit 1 = apply to the game. */
 static int big_tick(uint32_t b, uint32_t pressed, uint32_t nav) {

@@ -1,5 +1,19 @@
 # LPZ Framegen
 
+> ## 简体中文汉化版（余温汉化）
+> 本仓库是 [Lilpez/LPZ-Framegen](https://github.com/Lilpez/LPZ-Framegen) 的简体中文分支（v2.0，分支 `zh`）。
+>
+> * 大菜单 / 小菜单 / 确认框 / 提示 / 系统通知 / 浏览器菜单全部汉化
+> * GPU 菜单图集追加中文字形；软件小菜单使用 Microsoft YaHei 中文图集
+> * 编译时补上了 `-DFOUR_BUF`（XRS 4 缓冲 / XRS Sync 需要；否则会分配内存失败 0x80020023、60 FPS 自动停止）
+> * 构建脚本：`build-zh.sh`（mihawk 用 `-DFOUR_BUF -DMODE=2 -DAUTO -DNO_LSFG`，boot3 用 `-DFOUR_BUF`）
+>
+> **ELF**：`install/payload/lpz_framegen.elf`（v2.0-zh）
+> **汉化**：余温 · [github.com/lzq960605](https://github.com/lzq960605)
+>
+> ---
+
+
 Frame generation injected into a PS5 game on a jailbroken **base PS5**: the game runs at a locked 30 FPS and LPZ Framegen inserts a generated frame between every two real ones, so the TV gets **60 frames per second**. Research code.
 
 ![30 FPS vs 60 FPS on foot, slowed down 4x](assets/compare_onfoot.gif)
